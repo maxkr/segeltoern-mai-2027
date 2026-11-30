@@ -1,0 +1,3776 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Segeltörn Mai 2027 · Yacht-Vergleich &amp; Crew-Rechner</title>
+  <meta name="description" content="Live-Charterübersicht für den Segeltörn 22.05.–29.05.2027 ab Klagenfurt mit Google-Sheets-Sync, echten Yachtfotos, dynamischem Crew-Rechner und Kriterien-Filtern." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f5f6f3;
+      --surface: #ffffff;
+      --surface-subtle: #f1f4f6;
+      --surface-warm: #faf8f4;
+      --ink: #0f2438;
+      --ink-secondary: #3e5266;
+      --ink-muted: #687b8d;
+      --border: #e1e6eb;
+      --border-strong: #c8d2dc;
+
+      --navy: #0e2841;
+      --navy-hover: #163a5c;
+      --ocean: #0c6aa3;
+      --ocean-soft: #eaf4fb;
+      --ocean-border: #bdddf2;
+      --brass: #a16826;
+      --brass-soft: #fdf6ea;
+      --brass-border: #ebd4ae;
+
+      --ok-text: #156239;
+      --ok-bg: #eaf7ef;
+      --ok-border: #bce4cb;
+
+      --warn-text: #94520c;
+      --warn-bg: #fef6e9;
+      --warn-border: #f3d5a5;
+
+      --bad-text: #b42318;
+      --bad-bg: #fef2f1;
+      --bad-border: #f7c7c2;
+
+      --slate-text: #475569;
+      --slate-bg: #f1f5f9;
+      --slate-border: #d7e0ea;
+
+      --radius-sm: 8px;
+      --radius-md: 14px;
+      --radius-lg: 18px;
+      --shadow-xs: 0 1px 2px rgba(14, 40, 65, 0.04);
+      --shadow-sm: 0 3px 10px rgba(14, 40, 65, 0.05), 0 1px 2px rgba(14, 40, 65, 0.04);
+      --shadow-md: 0 14px 30px rgba(14, 40, 65, 0.09), 0 2px 6px rgba(14, 40, 65, 0.04);
+      --shadow-lg: 0 24px 56px rgba(14, 40, 65, 0.22);
+      --transition: 170ms cubic-bezier(0.2, 0.75, 0.2, 1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(1100px 380px at 88% -90px, rgba(12, 106, 163, 0.07), transparent 65%),
+        radial-gradient(850px 340px at 8% -70px, rgba(161, 104, 38, 0.05), transparent 60%),
+        var(--bg);
+      line-height: 1.5;
+      min-height: 100vh;
+      padding-bottom: 96px;
+    }
+
+    .mono {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .container {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 0 22px;
+    }
+
+    /* ================= HEADER ================= */
+    .site-header {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 0 15px;
+    }
+
+    .header-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px 18px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: linear-gradient(145deg, #0e2841 0%, #0c5d91 100%);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(14, 40, 65, 0.18);
+    }
+
+    .brand-copy h1 {
+      margin: 0;
+      font-size: clamp(1.24rem, 2.1vw, 1.58rem);
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      color: var(--navy);
+      line-height: 1.18;
+    }
+
+    .trip-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px 14px;
+      margin-top: 4px;
+      font-size: 0.83rem;
+      color: var(--ink-secondary);
+    }
+
+    .trip-meta-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .trip-meta-item strong {
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font: inherit;
+      font-size: 0.83rem;
+      font-weight: 600;
+      padding: 8px 13px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink);
+      cursor: pointer;
+      text-decoration: none;
+      transition: background var(--transition), border-color var(--transition), transform var(--transition), box-shadow var(--transition), color var(--transition);
+      white-space: nowrap;
+    }
+
+    .btn:hover {
+      background: var(--surface-subtle);
+      border-color: #aebcca;
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn-primary {
+      background: var(--navy);
+      border-color: var(--navy);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--navy-hover);
+      border-color: var(--navy-hover);
+      color: #fff;
+    }
+
+    .btn-ocean {
+      background: var(--ocean-soft);
+      border-color: var(--ocean-border);
+      color: var(--ocean);
+    }
+
+    .btn-ocean:hover {
+      background: #dceefa;
+      border-color: #96c7e8;
+    }
+
+    .btn-sm {
+      padding: 6px 10px;
+      font-size: 0.79rem;
+    }
+
+    .btn-icon {
+      padding: 7px 9px;
+    }
+
+    /* Sync status button */
+    .sync-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink-secondary);
+      cursor: pointer;
+      transition: all var(--transition);
+    }
+
+    .sync-pill:hover {
+      border-color: var(--border-strong);
+      background: var(--surface-subtle);
+    }
+
+    .sync-pill.live {
+      background: var(--ok-bg);
+      border-color: var(--ok-border);
+      color: var(--ok-text);
+    }
+
+    .sync-pill.snapshot {
+      background: var(--warn-bg);
+      border-color: var(--warn-border);
+      color: var(--warn-text);
+    }
+
+    .sync-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+      flex-shrink: 0;
+    }
+
+    .sync-pill.loading .sync-dot {
+      animation: blink 0.9s infinite ease-in-out;
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: 0.25; }
+      50% { opacity: 1; }
+    }
+
+    .sync-banner {
+      margin-top: 12px;
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      color: #6b3b08;
+      font-size: 0.81rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .sync-banner.hidden {
+      display: none;
+    }
+
+    /* ================= SPOTLIGHT ================= */
+    .spotlight-section {
+      margin-top: 22px;
+    }
+
+    .section-kicker {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .section-kicker h2 {
+      margin: 0;
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+    }
+
+    .spotlight-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+      gap: 12px;
+    }
+
+    .spotlight-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 10px;
+      box-shadow: var(--shadow-xs);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+      transition: transform var(--transition), box-shadow var(--transition), border-color var(--transition);
+      text-align: left;
+      width: 100%;
+      font: inherit;
+      color: inherit;
+    }
+
+    .spotlight-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+      border-color: #b8c9d9;
+    }
+
+    .spotlight-card.is-favorite {
+      background: linear-gradient(135deg, #fffdf9 0%, #ffffff 65%);
+      border-color: var(--brass-border);
+    }
+
+    .spotlight-thumb {
+      width: 84px;
+      height: 64px;
+      border-radius: 10px;
+      overflow: hidden;
+      flex-shrink: 0;
+      background: #e9eff4;
+      position: relative;
+    }
+
+    .spotlight-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .spotlight-info {
+      min-width: 0;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .spotlight-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .spotlight-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.69rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--brass-soft);
+      color: var(--brass);
+      border: 1px solid var(--brass-border);
+      white-space: nowrap;
+    }
+
+    .spotlight-tag.warn {
+      background: var(--warn-bg);
+      color: var(--warn-text);
+      border-color: var(--warn-border);
+    }
+
+    .spotlight-tag.ocean {
+      background: var(--ocean-soft);
+      color: var(--ocean);
+      border-color: var(--ocean-border);
+    }
+
+    .spotlight-pp {
+      font-size: 1.02rem;
+      font-weight: 800;
+      color: var(--navy);
+      white-space: nowrap;
+    }
+
+    .spotlight-title {
+      font-size: 0.91rem;
+      font-weight: 700;
+      color: var(--navy);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .spotlight-title span {
+      color: var(--ocean);
+      font-weight: 600;
+    }
+
+    .spotlight-status {
+      font-size: 0.74rem;
+      color: var(--ink-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* ================= SLIM STICKY CONTROLS ================= */
+    .controls-shell {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      margin-top: 20px;
+      padding: 10px 0;
+      background: rgba(245, 246, 243, 0.9);
+      backdrop-filter: blur(12px);
+    }
+
+    .controls-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      padding: 11px 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .controls-row-1 {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px 14px;
+    }
+
+    .crew-calc {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px 12px;
+    }
+
+    .crew-label {
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ink-muted);
+    }
+
+    .crew-stepper {
+      display: inline-flex;
+      align-items: center;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border-strong);
+      border-radius: 9px;
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .crew-btn {
+      border: none;
+      background: transparent;
+      color: var(--ink-secondary);
+      font: inherit;
+      font-size: 0.81rem;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all var(--transition);
+    }
+
+    .crew-btn:hover {
+      background: rgba(14, 40, 65, 0.07);
+      color: var(--navy);
+    }
+
+    .crew-btn.active {
+      background: var(--navy);
+      color: #fff;
+      box-shadow: 0 2px 5px rgba(14, 40, 65, 0.22);
+    }
+
+    .crew-count-readout {
+      min-width: 60px;
+      text-align: center;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--navy);
+      padding: 0 4px;
+    }
+
+    .fixcost-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font: inherit;
+      font-size: 0.78rem;
+      color: var(--ink-secondary);
+      background: var(--surface-warm);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 5px 10px;
+      cursor: pointer;
+      transition: border-color var(--transition), background var(--transition);
+    }
+
+    .fixcost-chip:hover {
+      border-color: var(--border-strong);
+      background: #f4f0e7;
+    }
+
+    .fixcost-chip strong {
+      color: var(--navy);
+    }
+
+    .fixcost-drawer {
+      display: none;
+      padding: 11px 13px;
+      border-radius: var(--radius-md);
+      background: var(--surface-warm);
+      border: 1px solid var(--border);
+      font-size: 0.81rem;
+    }
+
+    .fixcost-drawer.open {
+      display: block;
+    }
+
+    .fixcost-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 10px 14px;
+      align-items: end;
+    }
+
+    .fix-field label {
+      display: block;
+      font-size: 0.73rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+      margin-bottom: 4px;
+    }
+
+    .fix-field input {
+      width: 100%;
+      padding: 6px 9px;
+      border-radius: 7px;
+      border: 1px solid var(--border-strong);
+      font: inherit;
+      font-size: 0.84rem;
+      background: #fff;
+      color: var(--ink);
+    }
+
+    .fix-note {
+      margin-top: 8px;
+      font-size: 0.76rem;
+      color: var(--ink-muted);
+    }
+
+    .search-sort-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      flex: 1 1 360px;
+      justify-content: flex-end;
+    }
+
+    .search-box {
+      position: relative;
+      flex: 1 1 190px;
+      max-width: 280px;
+    }
+
+    .search-box svg {
+      position: absolute;
+      left: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--ink-muted);
+      pointer-events: none;
+    }
+
+    .search-box input {
+      width: 100%;
+      padding: 7px 10px 7px 32px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      font: inherit;
+      font-size: 0.83rem;
+      color: var(--ink);
+      background: #fff;
+      transition: border-color var(--transition), box-shadow var(--transition);
+    }
+
+    .search-box input:focus {
+      outline: none;
+      border-color: var(--ocean);
+      box-shadow: 0 0 0 3px rgba(12, 106, 163, 0.14);
+    }
+
+    .select-input {
+      padding: 7px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: #fff;
+      font: inherit;
+      font-size: 0.82rem;
+      font-weight: 500;
+      color: var(--ink);
+      cursor: pointer;
+    }
+
+    .view-toggle {
+      display: inline-flex;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 2px;
+    }
+
+    .view-btn {
+      border: none;
+      background: transparent;
+      color: var(--ink-secondary);
+      font: inherit;
+      font-size: 0.79rem;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all var(--transition);
+    }
+
+    .view-btn.active {
+      background: #fff;
+      color: var(--navy);
+      box-shadow: var(--shadow-xs);
+    }
+
+    /* Region + Quick Filters combined cleanly */
+    .controls-row-2 {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px 12px;
+      padding-top: 9px;
+      border-top: 1px solid #edf1f4;
+    }
+
+    .region-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .region-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink-secondary);
+      font: inherit;
+      font-size: 0.77rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all var(--transition);
+    }
+
+    .region-pill:hover {
+      border-color: var(--border-strong);
+      color: var(--navy);
+    }
+
+    .region-pill.active {
+      background: var(--navy);
+      border-color: var(--navy);
+      color: #fff;
+    }
+
+    .region-pill .count {
+      font-size: 0.7rem;
+      padding: 0 5px;
+      border-radius: 999px;
+      background: rgba(14, 40, 65, 0.08);
+      color: inherit;
+    }
+
+    .region-pill.active .count {
+      background: rgba(255, 255, 255, 0.22);
+    }
+
+    .quick-filters {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .filter-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 5px 9px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      color: var(--ink-secondary);
+      font: inherit;
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all var(--transition);
+    }
+
+    .filter-chip:hover {
+      border-color: var(--ocean-border);
+      color: var(--ocean);
+    }
+
+    .filter-chip.active {
+      background: var(--ocean-soft);
+      border-color: var(--ocean);
+      color: var(--ocean);
+    }
+
+    .more-filters-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .more-filters-popover {
+      display: none;
+      position: absolute;
+      right: 0;
+      top: calc(100% + 6px);
+      z-index: 40;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-lg);
+      padding: 12px;
+      min-width: 260px;
+    }
+
+    .more-filters-popover.open {
+      display: block;
+    }
+
+    .more-filters-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .filter-reset {
+      border: none;
+      background: none;
+      color: var(--ocean);
+      font: inherit;
+      font-size: 0.77rem;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 4px 6px;
+    }
+
+    .filter-reset.hidden {
+      display: none;
+    }
+
+    .filter-reset:hover {
+      text-decoration: underline;
+    }
+
+    /* ================= RESULTS SUMMARY ================= */
+    .results-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin: 14px 0 14px;
+      font-size: 0.84rem;
+      color: var(--ink-secondary);
+    }
+
+    .results-bar strong {
+      color: var(--navy);
+    }
+
+    .nausys-hint {
+      font-size: 0.77rem;
+      color: var(--ink-muted);
+    }
+
+    /* ================= PHOTO-FIRST YACHT CARDS ================= */
+    .region-group {
+      margin-bottom: 30px;
+    }
+
+    .region-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin: 0 0 14px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .region-heading h3 {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--navy);
+      letter-spacing: -0.01em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .preferred-badge {
+      font-size: 0.69rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--ocean-soft);
+      color: var(--ocean);
+      border: 1px solid var(--ocean-border);
+    }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+      gap: 18px;
+    }
+
+    @media (max-width: 400px) {
+      .cards-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .yacht-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-xs);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transition: transform var(--transition), box-shadow var(--transition), border-color var(--transition);
+      position: relative;
+    }
+
+    .yacht-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+      border-color: #c2d1df;
+    }
+
+    .yacht-card.highlight-pulse {
+      animation: highlightPulse 1.6s ease;
+    }
+
+    @keyframes highlightPulse {
+      0% { box-shadow: 0 0 0 4px rgba(12, 106, 163, 0.35); border-color: var(--ocean); }
+      100% { box-shadow: var(--shadow-xs); border-color: var(--border); }
+    }
+
+    .yacht-card.is-favorite {
+      border-color: var(--brass-border);
+    }
+
+    .yacht-card.is-compared {
+      border-color: var(--ocean);
+      box-shadow: 0 0 0 2px rgba(12, 106, 163, 0.16);
+    }
+
+    /* 16:10 Media Cover */
+    .card-media {
+      position: relative;
+      aspect-ratio: 16 / 10;
+      width: 100%;
+      background: linear-gradient(135deg, #dfeaf2 0%, #c8d8e6 100%);
+      overflow: hidden;
+      cursor: pointer;
+    }
+
+    .card-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 320ms cubic-bezier(0.2, 0.7, 0.2, 1);
+    }
+
+    .yacht-card:hover .card-media img {
+      transform: scale(1.03);
+    }
+
+    .card-media::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(14, 40, 65, 0.28) 0%, transparent 38%, transparent 72%, rgba(14, 40, 65, 0.22) 100%);
+      pointer-events: none;
+    }
+
+    .media-badges-tl {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      z-index: 2;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      pointer-events: none;
+    }
+
+    .media-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 8px;
+      border-radius: 999px;
+      font-size: 0.71rem;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      backdrop-filter: blur(8px);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.16);
+    }
+
+    .media-pill.year {
+      background: rgba(14, 40, 65, 0.78);
+      color: #fff;
+    }
+
+    .media-pill.fav {
+      background: rgba(161, 104, 38, 0.94);
+      color: #fff;
+    }
+
+    .media-pill.opt {
+      background: rgba(12, 106, 163, 0.92);
+      color: #fff;
+    }
+
+    .media-pill.foreign {
+      background: rgba(71, 85, 105, 0.88);
+      color: #fff;
+    }
+
+    .media-count-tr {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      z-index: 2;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 8px;
+      border-radius: 999px;
+      font-size: 0.71rem;
+      font-weight: 700;
+      background: rgba(14, 40, 65, 0.74);
+      color: #fff;
+      backdrop-filter: blur(8px);
+      pointer-events: none;
+    }
+
+    /* Card Content Body (Calm & Scannable) */
+    .card-body {
+      padding: 14px 16px 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex: 1;
+    }
+
+    .card-title-block {
+      cursor: pointer;
+    }
+
+    .card-agency {
+      font-size: 0.73rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+      letter-spacing: 0.01em;
+      margin-bottom: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 1.06rem;
+      font-weight: 800;
+      color: var(--navy);
+      letter-spacing: -0.015em;
+      line-height: 1.25;
+    }
+
+    .card-title .yacht-dot {
+      color: var(--ink-muted);
+      font-weight: 500;
+      margin: 0 4px;
+    }
+
+    .card-title .yacht-name {
+      color: var(--ocean);
+      font-weight: 700;
+    }
+
+    .card-specs-line {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      font-size: 0.81rem;
+      color: var(--ink-secondary);
+    }
+
+    .card-spec-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .card-marina {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-weight: 500;
+    }
+
+    .card-drive {
+      flex-shrink: 0;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--ink-secondary);
+    }
+
+    .card-cabins {
+      color: var(--ink-muted);
+      font-size: 0.78rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Concise Criteria Summary */
+    .criteria-summary {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      line-height: 1.25;
+    }
+
+    .badge-ok {
+      background: var(--ok-bg);
+      color: var(--ok-text);
+      border-color: var(--ok-border);
+    }
+
+    .badge-warn {
+      background: var(--warn-bg);
+      color: var(--warn-text);
+      border-color: var(--warn-border);
+    }
+
+    .badge-bad {
+      background: var(--bad-bg);
+      color: var(--bad-text);
+      border-color: var(--bad-border);
+    }
+
+    .badge-info {
+      background: var(--ocean-soft);
+      color: var(--ocean);
+      border-color: var(--ocean-border);
+    }
+
+    .badge-brass {
+      background: var(--brass-soft);
+      color: var(--brass);
+      border-color: var(--brass-border);
+    }
+
+    .badge-neutral {
+      background: var(--slate-bg);
+      color: var(--slate-text);
+      border-color: var(--slate-border);
+    }
+
+    /* Price + Action Footer */
+    .card-price-strip {
+      margin-top: auto;
+      padding-top: 10px;
+      border-top: 1px solid #edf1f4;
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .price-main {
+      display: flex;
+      align-items: baseline;
+      gap: 5px;
+    }
+
+    .price-pp-val {
+      font-size: 1.36rem;
+      font-weight: 800;
+      color: var(--navy);
+      letter-spacing: -0.025em;
+      line-height: 1;
+    }
+
+    .price-pp-unit {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+    }
+
+    .price-total-sub {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      text-align: right;
+    }
+
+    .price-open-tag {
+      display: inline-block;
+      font-size: 0.77rem;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 7px;
+      background: var(--warn-bg);
+      color: var(--warn-text);
+      border: 1px solid var(--warn-border);
+    }
+
+    .card-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .action-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .compare-check {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      cursor: pointer;
+      user-select: none;
+      padding: 4px 6px;
+      border-radius: 7px;
+      transition: background var(--transition);
+    }
+
+    .compare-check:hover {
+      background: var(--surface-subtle);
+      color: var(--navy);
+    }
+
+    .compare-check input {
+      accent-color: var(--ocean);
+      width: 15px;
+      height: 15px;
+      cursor: pointer;
+    }
+
+    .copy-btn.copied {
+      background: var(--ok-bg);
+      border-color: var(--ok-border);
+      color: var(--ok-text);
+    }
+
+    /* ================= TABLE VIEW ================= */
+    .table-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-xs);
+      overflow-x: auto;
+    }
+
+    table.yacht-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.83rem;
+      min-width: 980px;
+    }
+
+    .yacht-table th {
+      text-align: left;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink-muted);
+      background: #f8fafb;
+      padding: 11px 12px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    .yacht-table td {
+      padding: 10px 12px;
+      border-bottom: 1px solid #edf1f4;
+      vertical-align: middle;
+    }
+
+    .yacht-table tbody tr {
+      transition: background var(--transition);
+    }
+
+    .yacht-table tbody tr:hover {
+      background: #f9fbfd;
+    }
+
+    .yacht-table tbody tr.is-favorite {
+      background: #fffdf8;
+    }
+
+    .yacht-table tbody tr.region-divider-row td {
+      background: #eef3f7;
+      color: var(--navy);
+      font-weight: 800;
+      font-size: 0.79rem;
+      letter-spacing: 0.02em;
+      padding: 8px 12px;
+    }
+
+    .table-thumb {
+      width: 72px;
+      height: 48px;
+      border-radius: 7px;
+      object-fit: cover;
+      display: block;
+      background: #e5edf3;
+      cursor: pointer;
+    }
+
+    /* ================= OPEN INQUIRIES ================= */
+    .inquiries-box {
+      margin-top: 28px;
+      background: var(--surface);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+    }
+
+    .inquiries-box h3 {
+      margin: 0 0 10px;
+      font-size: 0.93rem;
+      font-weight: 800;
+      color: var(--navy);
+    }
+
+    .inquiries-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 10px;
+    }
+
+    .inquiry-item {
+      padding: 10px 12px;
+      border-radius: 9px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .inquiry-item strong {
+      font-size: 0.9rem;
+      color: var(--navy);
+    }
+
+    .inquiry-item span {
+      font-size: 0.79rem;
+      color: var(--ink-secondary);
+    }
+
+    /* ================= COMPARE TRAY ================= */
+    .compare-tray {
+      position: fixed;
+      left: 50%;
+      bottom: 18px;
+      transform: translateX(-50%) translateY(130%);
+      z-index: 50;
+      background: var(--navy);
+      color: #fff;
+      border-radius: 14px;
+      padding: 10px 14px;
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px 14px;
+      max-width: calc(100vw - 24px);
+      transition: transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    .compare-tray.visible {
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .compare-tray-items {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .tray-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.14);
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-size: 0.77rem;
+      font-weight: 600;
+    }
+
+    .tray-pill button {
+      border: none;
+      background: none;
+      color: rgba(255, 255, 255, 0.75);
+      cursor: pointer;
+      font-size: 0.95rem;
+      padding: 0;
+      line-height: 1;
+    }
+
+    .tray-pill button:hover {
+      color: #fff;
+    }
+
+    /* ================= MODALS ================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(14, 34, 54, 0.56);
+      backdrop-filter: blur(5px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background: var(--surface);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-lg);
+      width: 100%;
+      max-width: 1020px;
+      max-height: 90vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .modal-card.narrow {
+      max-width: 560px;
+    }
+
+    .modal-head {
+      padding: 15px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: #fff;
+    }
+
+    .modal-head h3 {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--navy);
+    }
+
+    .modal-body {
+      padding: 20px;
+      overflow: auto;
+    }
+
+    /* Details Modal Layout */
+    .detail-layout {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 22px;
+      align-items: start;
+    }
+
+    @media (max-width: 820px) {
+      .detail-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .gallery-main {
+      position: relative;
+      aspect-ratio: 16 / 10;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      background: #e5edf3;
+    }
+
+    .gallery-main img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .gallery-nav {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(14, 40, 65, 0.72);
+      color: #fff;
+      font-size: 1.1rem;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      backdrop-filter: blur(4px);
+      transition: background var(--transition);
+    }
+
+    .gallery-nav:hover {
+      background: rgba(14, 40, 65, 0.92);
+    }
+
+    .gallery-nav.prev { left: 10px; }
+    .gallery-nav.next { right: 10px; }
+
+    .gallery-counter {
+      position: absolute;
+      bottom: 10px;
+      right: 10px;
+      background: rgba(14, 40, 65, 0.76);
+      color: #fff;
+      font-size: 0.73rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    .gallery-thumbs {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .gallery-thumb {
+      aspect-ratio: 16 / 10;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 2px solid transparent;
+      padding: 0;
+      cursor: pointer;
+      background: #e5edf3;
+      opacity: 0.72;
+      transition: opacity var(--transition), border-color var(--transition);
+    }
+
+    .gallery-thumb:hover,
+    .gallery-thumb.active {
+      opacity: 1;
+      border-color: var(--ocean);
+    }
+
+    .gallery-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .detail-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .detail-price-card {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+    }
+
+    .detail-price-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .detail-pp {
+      font-size: 1.6rem;
+      font-weight: 800;
+      color: var(--navy);
+      letter-spacing: -0.025em;
+    }
+
+    .cost-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+    }
+
+    .cost-table td {
+      padding: 4px 0;
+      color: var(--ink-secondary);
+    }
+
+    .cost-table td:last-child {
+      text-align: right;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .cost-table tr.total-row td {
+      padding-top: 7px;
+      border-top: 1px solid var(--border-strong);
+      font-weight: 800;
+      color: var(--navy);
+    }
+
+    .detail-box {
+      padding: 11px 13px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: #fff;
+      font-size: 0.83rem;
+      line-height: 1.5;
+      color: var(--ink-secondary);
+    }
+
+    .detail-box-label {
+      font-size: 0.71rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ink-muted);
+      margin-bottom: 4px;
+    }
+
+    .detail-kv-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px 14px;
+      font-size: 0.82rem;
+    }
+
+    /* Compare Matrix */
+    .compare-matrix {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.83rem;
+    }
+
+    .compare-matrix th,
+    .compare-matrix td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+      text-align: left;
+    }
+
+    .compare-matrix th {
+      width: 155px;
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--ink-muted);
+      background: #f8fafb;
+      font-weight: 700;
+    }
+
+    .compare-matrix td {
+      min-width: 195px;
+    }
+
+    .compare-photo {
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      object-fit: cover;
+      border-radius: 9px;
+      display: block;
+      margin-bottom: 8px;
+      background: #e5edf3;
+    }
+
+    .field-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .field-stack label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--navy);
+      margin-bottom: 4px;
+    }
+
+    .field-stack input {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      font: inherit;
+      font-size: 0.85rem;
+    }
+
+    .help-list {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 0.83rem;
+      color: var(--ink-secondary);
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    /* ================= EMPTY STATE & TOAST ================= */
+    .empty-state {
+      text-align: center;
+      padding: 48px 20px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      color: var(--ink-secondary);
+    }
+
+    .empty-state h3 {
+      margin: 0 0 6px;
+      color: var(--navy);
+    }
+
+    .toast {
+      position: fixed;
+      right: 20px;
+      bottom: 22px;
+      z-index: 100;
+      background: var(--navy);
+      color: #fff;
+      padding: 10px 15px;
+      border-radius: 10px;
+      font-size: 0.83rem;
+      font-weight: 600;
+      box-shadow: var(--shadow-lg);
+      opacity: 0;
+      transform: translateY(14px);
+      pointer-events: none;
+      transition: opacity 180ms ease, transform 180ms ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .site-footer {
+      margin-top: 36px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    @media (max-width: 760px) {
+      .container { padding: 0 14px; }
+      .controls-shell { position: static; padding: 8px 0; }
+      .search-sort-group { justify-content: flex-start; }
+      .search-box { max-width: none; }
+      .detail-kv-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container">
+      <div class="header-top">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 3v14"/>
+              <path d="M12 4l7 10h-7"/>
+              <path d="M12 6l-5 8h5"/>
+              <path d="M3 18c2 1.8 4 2.5 9 2.5s7-.7 9-2.5"/>
+            </svg>
+          </div>
+          <div class="brand-copy">
+            <h1 id="pageTitle">Segeltörn Mai 2027 · Yacht-Übersicht</h1>
+            <div class="trip-meta">
+              <span class="trip-meta-item"><strong>22.05. – 29.05.2027</strong> (1 Woche)</span>
+              <span class="trip-meta-item">Start: <strong>Klagenfurt (KLU)</strong></span>
+              <span class="trip-meta-item">Hauptrevier: <strong>Zadar · Biograd · Šibenik</strong></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="header-actions">
+          <button type="button" id="syncPill" class="sync-pill loading" title="Status der Google-Sheet-Verbindung">
+            <span class="sync-dot"></span>
+            <span id="syncPillText">Lade Google Sheet…</span>
+          </button>
+          <button type="button" id="reloadBtn" class="btn btn-sm" title="Daten jetzt aus Google Sheet neu laden">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
+            Aktualisieren
+          </button>
+          <a id="openSheetLink" class="btn btn-ocean btn-sm" href="#" target="_blank" rel="noopener noreferrer">
+            Google Sheet ↗
+          </a>
+          <button type="button" id="settingsBtn" class="btn btn-sm btn-icon" title="Google-Sheet-Quelle konfigurieren" aria-label="Datenquelle konfigurieren">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div id="syncBanner" class="sync-banner hidden" role="status">
+        <div>
+          <strong>Offline-Snapshot aktiv (Stand 30.11.2026):</strong> Das Google Sheet ist noch nicht öffentlich lesbar.
+          Im Sheet unter <strong>Freigeben → „Jeder mit dem Link“ (Betrachter)</strong> aktivieren — danach lädt diese Seite automatisch live.
+        </div>
+        <button type="button" id="bannerSettingsBtn" class="btn btn-sm">Anleitung &amp; Sheet-Quelle</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Top Spotlight -->
+    <section id="spotlightSection" class="spotlight-section" aria-label="Aktuelle Top-Optionen">
+      <div class="section-kicker">
+        <h2>Aktuelle Favoriten &amp; Optionen</h2>
+        <span style="font-size:0.78rem; color:var(--ink-muted);" id="spotlightCrewNote">Preise inkl. Fixkosten</span>
+      </div>
+      <div id="spotlightGrid" class="spotlight-grid"></div>
+    </section>
+
+    <!-- Slim Sticky Crew Calculator & Filters -->
+    <section class="controls-shell" aria-label="Crew-Rechner und Filter">
+      <div class="controls-panel">
+        <div class="controls-row-1">
+          <div class="crew-calc">
+            <span class="crew-label">Crew</span>
+            <div class="crew-stepper" role="group" aria-label="Crew-Größe einstellen">
+              <button type="button" class="crew-btn" id="crewMinus" aria-label="Eine Person weniger">−</button>
+              <button type="button" class="crew-btn" data-crew="6">6 Pers.</button>
+              <button type="button" class="crew-btn" data-crew="7">7 Pers.</button>
+              <span class="crew-count-readout nums" id="crewReadout">6 Pers.</span>
+              <button type="button" class="crew-btn" id="crewPlus" aria-label="Eine Person mehr">+</button>
+            </div>
+            <button type="button" class="fixcost-chip" id="fixcostToggle" aria-expanded="false">
+              <span>Fixkosten: <strong class="nums" id="fixcostTotalLabel">635,86 €</strong></span>
+              <span style="color:var(--ink-muted); font-size:0.72rem;">▾</span>
+            </button>
+          </div>
+
+          <div class="search-sort-group">
+            <div class="search-box">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <input type="search" id="searchInput" placeholder="Boot, Marina, Agentur suchen…" />
+            </div>
+
+            <select id="sortSelect" class="select-input" aria-label="Sortierung">
+              <option value="sheet">Sortierung: Sheet</option>
+              <option value="price-asc">Preis p. P. ↑</option>
+              <option value="price-desc">Preis p. P. ↓</option>
+              <option value="year-desc">Baujahr (neueste)</option>
+              <option value="drive-asc">Fahrzeit ab KLU ↑</option>
+            </select>
+
+            <div class="view-toggle" role="group" aria-label="Ansicht wechseln">
+              <button type="button" class="view-btn active" data-view="cards" id="viewCardsBtn">Karten</button>
+              <button type="button" class="view-btn" data-view="table" id="viewTableBtn">Tabelle</button>
+            </div>
+
+            <button type="button" class="btn btn-ocean btn-sm" id="headerCompareBtn" title="Ausgewählte Yachten oder Top-Favoriten direkt vergleichen">
+              ⚖ Vergleich <span id="headerCompareCount" class="nums">(0)</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="fixcostDrawer" class="fixcost-drawer">
+          <div class="fixcost-grid">
+            <div class="fix-field">
+              <label for="fixTaxInput">Tourismussteuer (€ / Pers. / Woche)</label>
+              <input type="number" step="0.01" min="0" id="fixTaxInput" />
+            </div>
+            <div class="fix-field">
+              <label for="fixNavionicsInput">Navionics (€ pauschal)</label>
+              <input type="number" step="1" min="0" id="fixNavionicsInput" />
+            </div>
+            <div class="fix-field">
+              <label for="fixInsuranceInput">Yacht-Pool Versicherungen (€ pauschal)</label>
+              <input type="number" step="1" min="0" id="fixInsuranceInput" />
+            </div>
+            <div class="fix-field" style="display:flex; gap:8px; align-items:center;">
+              <button type="button" class="btn btn-sm" id="fixResetBtn">Sheet-Werte zurücksetzen</button>
+            </div>
+          </div>
+          <div class="fix-note" id="fixBreakdownText"></div>
+        </div>
+
+        <div class="controls-row-2">
+          <div class="region-tabs" id="regionTabs" role="tablist" aria-label="Revier filtern"></div>
+
+          <div class="quick-filters" aria-label="Kriterien filtern">
+            <button type="button" class="filter-chip" data-filter="mustHaves">✓ Must-haves OK</button>
+            <button type="button" class="filter-chip" data-filter="options">★ Favoriten &amp; Optionen</button>
+            <button type="button" class="filter-chip" data-filter="priced">€ Mit Preis</button>
+            <button type="button" class="filter-chip" data-filter="hasImage">📷 Mit Bild</button>
+
+            <div class="more-filters-wrap">
+              <button type="button" class="filter-chip" id="moreFiltersBtn" aria-expanded="false">
+                Extras <span id="moreFiltersCount"></span> ▾
+              </button>
+              <div class="more-filters-popover" id="moreFiltersPopover">
+                <div style="font-size:0.72rem; font-weight:700; text-transform:uppercase; letter-spacing:0.04em; color:var(--ink-muted); margin-bottom:8px;">Ausstattung &amp; Anreise</div>
+                <div class="more-filters-grid">
+                  <button type="button" class="filter-chip" data-filter="shortDrive">KLU ≤ 5:30 h</button>
+                  <button type="button" class="filter-chip" data-filter="bbq">BBQ / Grill</button>
+                  <button type="button" class="filter-chip" data-filter="ewc">E-WC</button>
+                  <button type="button" class="filter-chip" data-filter="teak">Teak</button>
+                  <button type="button" class="filter-chip" data-filter="bunk">Stockbetten</button>
+                </div>
+              </div>
+              <button type="button" class="filter-reset hidden" id="resetFiltersBtn">Zurücksetzen</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="results-bar">
+      <div id="resultsSummary">Lade Angebote…</div>
+      <div class="nausys-hint">
+        Klick auf Foto/Karte öffnet Details &amp; Galerie · Bei blockiertem NauSYS-Link: <strong>„URL kopieren“</strong> nutzen.
+      </div>
+    </div>
+
+    <div id="boatsContainer"></div>
+    <div id="inquiriesContainer"></div>
+
+    <footer class="site-footer">
+      <div id="footerMeta">Quelle: Google Sheet „Calc_Mai_2027_aktuell“ (Tab: Boote)</div>
+      <div>Lokale Kaution mit 0,00 € kalkuliert (Yacht-Pool in Fixkosten) · Alle Angaben ohne Gewähr.</div>
+    </footer>
+  </main>
+
+  <!-- Floating Compare Tray -->
+  <div id="compareTray" class="compare-tray" aria-live="polite">
+    <strong style="font-size:0.83rem;">Direktvergleich:</strong>
+    <div id="compareTrayItems" class="compare-tray-items"></div>
+    <div style="display:flex; gap:8px;">
+      <button type="button" id="openCompareBtn" class="btn btn-sm" style="background:#fff; color:var(--navy); border-color:#fff;">Vergleichen</button>
+      <button type="button" id="clearCompareBtn" class="btn btn-sm" style="background:transparent; color:#fff; border-color:rgba(255,255,255,0.35);">Leeren</button>
+    </div>
+  </div>
+
+  <!-- Yacht Details & Gallery Modal -->
+  <div id="detailModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="detailModalTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <div id="detailModalSub" style="font-size:0.76rem; font-weight:600; color:var(--ink-muted);"></div>
+          <h3 id="detailModalTitle">Yacht-Details</h3>
+        </div>
+        <button type="button" class="btn btn-sm" data-close-modal="detailModal">Schließen ✕</button>
+      </div>
+      <div class="modal-body" id="detailModalBody"></div>
+    </div>
+  </div>
+
+  <!-- Compare Modal -->
+  <div id="compareModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="compareModalTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="compareModalTitle">Direktvergleich für die Crew</h3>
+        <button type="button" class="btn btn-sm" data-close-modal="compareModal">Schließen ✕</button>
+      </div>
+      <div class="modal-body" id="compareModalBody"></div>
+    </div>
+  </div>
+
+  <!-- Settings / Live-Sync Modal -->
+  <div id="settingsModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
+    <div class="modal-card narrow">
+      <div class="modal-head">
+        <h3 id="settingsModalTitle">Google-Sheet Live-Sync einrichten</h3>
+        <button type="button" class="btn btn-sm" data-close-modal="settingsModal">Schließen ✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="field-stack">
+          <div style="padding:12px 14px; background:var(--ocean-soft); border:1px solid var(--ocean-border); border-radius:10px; font-size:0.83rem; color:var(--navy);">
+            <strong>So funktioniert die automatische Aktualisierung:</strong>
+            <ol class="help-list" style="margin-top:6px;">
+              <li>Öffne das Google Sheet <strong>Calc_Mai_2027_aktuell</strong>.</li>
+              <li>Klicke rechts oben auf <strong>Freigeben</strong> → unter „Allgemeiner Zugriff“ auf <strong>„Jeder mit dem Link“ (Betrachter)</strong> stellen.</li>
+              <li>Optional: Eine Spalte <strong>P („Bild-URL“)</strong> im Sheet ergänzt oder überschreibt Vorschaubilder direkt live.</li>
+            </ol>
+          </div>
+
+          <div>
+            <label for="cfgSheetId">Google Sheet ID</label>
+            <input type="text" id="cfgSheetId" class="mono" />
+          </div>
+          <div>
+            <label for="cfgSheetName">Tabellenblatt-Name (Tab)</label>
+            <input type="text" id="cfgSheetName" />
+          </div>
+          <div>
+            <label for="cfgPublishedCsv">Optional: „Im Web veröffentlichen“-CSV-URL (überschreibt Sheet ID)</label>
+            <input type="url" id="cfgPublishedCsv" placeholder="https://docs.google.com/spreadsheets/d/e/.../pub?output=csv" />
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:8px; justify-content:flex-end; padding-top:4px;">
+            <button type="button" class="btn btn-sm" id="cfgResetBtn">Standard wiederherstellen</button>
+            <button type="button" class="btn btn-primary btn-sm" id="cfgSaveBtn">Speichern &amp; neu laden</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    /* =========================================================================
+       KONFIGURATION
+       ========================================================================= */
+    const DEFAULT_CONFIG = {
+      sheetId: '19AsF92nqim-fwForcWXdbthIBKi9V_T97II1Itiadok',
+      sheetName: 'Boote',
+      publishedCsvUrl: '',
+      defaultCrew: 6,
+      defaultTaxPerPersonWeek: 9.31,
+      defaultNavionics: 60.0,
+      defaultInsurance: 520.0,
+      snapshotLabel: '30.11.2026'
+    };
+
+    const YACHT_IMAGES = {"Oceanis 51.1 | OceanChill":{"image":"https://ws.nausys.com/CBMS-external/rest/yacht/53722196/pictures/main.jpeg","images":["https://ws.nausys.com/CBMS-external/rest/yacht/53722196/pictures/main.jpeg","https://ws.nausys.com/CBMS-external/rest/yacht/53722196/pictures/IMG_5056.jpeg","https://ws.nausys.com/CBMS-external/rest/yacht/53722196/pictures/IMG_5059.jpeg","https://ws.nausys.com/CBMS-external/rest/yacht/53722196/pictures/Salon%20.jpeg"],"source":"nausys"},"Bavaria C45 | Bella":{"image":"https://euronautic.hr/media/cache/image/1645318_main-1-c147014f6112c98c.jpg","images":["https://euronautic.hr/media/cache/image/1645318_main-1-c147014f6112c98c.jpg","https://euronautic.hr/media/cache/image/1645318_n1-dd65b1f0c6e930b7.jpg","https://euronautic.hr/media/cache/image/1645318_n2-9995e524480fa21b.jpg","https://euronautic.hr/media/cache/image/1645318_n3-94c1e556b35ab376.jpg"],"source":"euronautic"},"Bavaria C46 | Tulipa":{"image":"https://www.bavariayachts.com/fileadmin/media/sailing-yachts/c-line/c46/exterior/C46-Keyvisual_EYOTY02.jpg","images":["https://www.bavariayachts.com/fileadmin/media/sailing-yachts/c-line/c46/exterior/C46-Keyvisual_EYOTY02.jpg","https://www.bavariayachts.com/fileadmin/_processed_/a/3/csm_c46-highlights-exterieur_51ce102604.jpg","https://www.bavariayachts.com/fileadmin/_processed_/1/2/csm_C46_preview_interieur_5dae621d7f.jpg"],"source":"bavariayachts-model"},"Bavaria C46 | Rib Eye":{"image":"https://www.worldyachting.hr/images/yacht/bavaria-c46/51130325-rib-eye/51130325-main.jpg","images":["https://www.worldyachting.hr/images/yacht/bavaria-c46/51130325-rib-eye/51130325-main.jpg","https://www.worldyachting.hr/images/yacht/bavaria-c46/51130325-rib-eye/51130325-n.jpg","https://www.worldyachting.hr/images/yacht/bavaria-c46/51130325-rib-eye/51130325-n1.jpg","https://www.worldyachting.hr/images/yacht/bavaria-c46/51130325-rib-eye/51130325-p.jpg"],"source":"world-yachting"},"Oceanis 46.1 | Mr.White":{"image":"https://ws.nausys.com/CBMS-external/rest/yacht/7840975/pictures/main.jpeg","images":["https://ws.nausys.com/CBMS-external/rest/yacht/7840975/pictures/main.jpeg","https://ws.nausys.com/CBMS-external/rest/yacht/7840975/pictures/n.jpeg","https://ws.nausys.com/CBMS-external/rest/yacht/7840975/pictures/n1.jpeg","https://ws.nausys.com/CBMS-external/rest/yacht/7840975/pictures/n2.jpeg"],"source":"nausys"},"Oceanis 51.1 | Anna":{"image":"https://ws.nausys.com/CBMS-external/rest/yacht/23944243/pictures/main.jpg","images":["https://ws.nausys.com/CBMS-external/rest/yacht/23944243/pictures/main.jpg","https://ws.nausys.com/CBMS-external/rest/yacht/23944243/pictures/n.jpg","https://ws.nausys.com/CBMS-external/rest/yacht/23944243/pictures/n1.jpg","https://ws.nausys.com/CBMS-external/rest/yacht/23944243/pictures/n2.JPG"],"source":"nausys"},"Elan Impression 50 | Cupcake":{"image":"https://ws.nausys.com/CBMS-external/rest/yacht/51123905/pictures/main.jpg","images":["https://ws.nausys.com/CBMS-external/rest/yacht/51123905/pictures/main.jpg","https://ws.nausys.com/CBMS-external/rest/yacht/51123905/pictures/Cupcake%20%281%29.jpg","https://ws.nausys.com/CBMS-external/rest/yacht/51123905/pictures/Cupcake%20%2810%29.jpg","https://ws.nausys.com/CBMS-external/rest/yacht/51123905/pictures/Cupcake%20%2811%29.jpg"],"source":"nausys"},"Sun Odyssey 519 | Elsa":{"image":"https://ws.nausys.com/CBMS-external/rest/yacht/4032971/pictures/main.jpg","images":["https://ws.nausys.com/CBMS-external/rest/yacht/4032971/pictures/main.jpg","https://ws.nausys.com/CBMS-external/rest/yacht/4032971/pictures/n10.jpg","https://ws.nausys.com/CBMS-external/rest/yacht/4032971/pictures/n11.jpg","https://ws.nausys.com/CBMS-external/rest/yacht/4032971/pictures/n12.jpg"],"source":"nausys"},"Oceanis 51.1 | Seaduction":{"image":"https://www.angelina.hr/images/yacht/oceanis-511/40041089-seaduction/40041089-main.jpg","images":["https://www.angelina.hr/images/yacht/oceanis-511/40041089-seaduction/40041089-main.jpg","https://www.angelina.hr/images/yacht/oceanis-511/40041089-seaduction/40041089-n.jpg","https://www.angelina.hr/images/yacht/oceanis-511/40041089-seaduction/40041089-n1.jpg","https://www.angelina.hr/images/yacht/oceanis-511/40041089-seaduction/40041089-n2.jpg"],"source":"angelina"},"Hanse 548 | Air King":{"image":"https://www.angelina.hr/images/yacht/hanse-548/4409197-air-king/4409197-main.jpg","images":["https://www.angelina.hr/images/yacht/hanse-548/4409197-air-king/4409197-main.jpg","https://www.angelina.hr/images/yacht/hanse-548/4409197-air-king/4409197-n.jpg","https://www.angelina.hr/images/yacht/hanse-548/4409197-air-king/4409197-n1.jpg","https://www.angelina.hr/images/yacht/hanse-548/4409197-air-king/4409197-n2.jpg"],"source":"angelina"},"Hanse 588 | Jasmine":{"image":"https://www.angelina.hr/images/yacht/hanse-588/10525313-jasmine/10525313-main.jpg","images":["https://www.angelina.hr/images/yacht/hanse-588/10525313-jasmine/10525313-main.jpg","https://www.angelina.hr/images/yacht/hanse-588/10525313-jasmine/10525313-n.jpg","https://www.angelina.hr/images/yacht/hanse-588/10525313-jasmine/10525313-n1.jpg","https://www.angelina.hr/images/yacht/hanse-588/10525313-jasmine/10525313-n2.jpg"],"source":"angelina"},"Elan Impression 50.1 | Lija":{"image":"https://ws.nausys.com/CBMS-external/rest/yacht/13044960/pictures/main.jpg","images":["https://ws.nausys.com/CBMS-external/rest/yacht/13044960/pictures/main.jpg","https://ws.nausys.com/CBMS-external/rest/yacht/13044960/pictures/n.jpg","https://ws.nausys.com/CBMS-external/rest/yacht/13044960/pictures/n1.jpg","https://ws.nausys.com/CBMS-external/rest/yacht/13044960/pictures/n2.jpg"],"source":"nausys"},"Oceanis 51.1 | True Wind":{"image":"https://ws.nausys.com/CBMS-external/rest/yacht/50163105/pictures/main.jpg","images":["https://ws.nausys.com/CBMS-external/rest/yacht/50163105/pictures/main.jpg","https://ws.nausys.com/CBMS-external/rest/yacht/50163105/pictures/n.jpg","https://ws.nausys.com/CBMS-external/rest/yacht/50163105/pictures/n1.jpg","https://ws.nausys.com/CBMS-external/rest/yacht/50163105/pictures/p.jpg"],"source":"nausys"},"Oceanis Yacht 62 | Thora Helen":{"image":"https://www.beneteau.com/sites/default/files/styles/standard_large/public/ext_gc_oceanis_yacht_62_2016_371_0.jpg.webp?itok=M7S6735L","images":["https://www.beneteau.com/sites/default/files/styles/standard_large/public/ext_gc_oceanis_yacht_62_2016_371_0.jpg.webp?itok=M7S6735L","https://www.beneteau.com/sites/default/files/styles/standard_large/public/ext_gc_oceanis_yacht_62_2016_1036_0.jpg.webp?itok=Dev9gXyL","https://www.beneteau.com/sites/default/files/styles/standard_large/public/ext_gc_oceanis_yacht_62_2016_1171_0.jpg.webp?itok=KFxsu4sf"],"source":"beneteau-model"},"Bavaria Cruiser 50 | Siegal":{"image":"https://ws.nausys.com/CBMS-external/rest/yacht/475110/pictures/main.jpg","images":["https://ws.nausys.com/CBMS-external/rest/yacht/475110/pictures/main.jpg","https://ws.nausys.com/CBMS-external/rest/yacht/475110/pictures/n.jpg","https://ws.nausys.com/CBMS-external/rest/yacht/475110/pictures/n01.jpg","https://ws.nausys.com/CBMS-external/rest/yacht/475110/pictures/n03.jpg"],"source":"nausys"},"Cyclades 50.5 | Kristina II":{"image":"https://ws.nausys.com/CBMS-external/rest/yacht/829531/pictures/main.jpg","images":["https://ws.nausys.com/CBMS-external/rest/yacht/829531/pictures/main.jpg","https://ws.nausys.com/CBMS-external/rest/yacht/829531/pictures/n.jpg","https://ws.nausys.com/CBMS-external/rest/yacht/829531/pictures/n1.jpg","https://ws.nausys.com/CBMS-external/rest/yacht/829531/pictures/n2.jpg"],"source":"nausys"},"Bavaria Cruiser 56 | El Karinjo":{"image":"https://www.pitter-yachting.com/images/yacht/bavaria-cruiser-56/1051562-el-karinjo/1051562-main.jpg","images":["https://www.pitter-yachting.com/images/yacht/bavaria-cruiser-56/1051562-el-karinjo/1051562-main.jpg","https://www.pitter-yachting.com/images/yacht/bavaria-cruiser-56/1051562-el-karinjo/1051562-n-(1).jpg","https://www.pitter-yachting.com/images/yacht/bavaria-cruiser-56/1051562-el-karinjo/1051562-n-(2).jpg","https://www.pitter-yachting.com/images/yacht/bavaria-cruiser-56/1051562-el-karinjo/1051562-n-(3).jpg"],"source":"pitter"},"Bavaria Cruiser 46 | Rocky I":{"image":"https://www.pitter-yachting.com/images/yacht/bavaria-cruiser-46/12350683-rocky-i/12350683-main.jpg","images":["https://www.pitter-yachting.com/images/yacht/bavaria-cruiser-46/12350683-rocky-i/12350683-main.jpg","https://www.pitter-yachting.com/images/yacht/bavaria-cruiser-46/12350683-rocky-i/12350683-n-(1).jpg","https://www.pitter-yachting.com/images/yacht/bavaria-cruiser-46/12350683-rocky-i/12350683-n-(2).jpg","https://www.pitter-yachting.com/images/yacht/bavaria-cruiser-46/12350683-rocky-i/12350683-n-(3).jpg"],"source":"pitter"},"Dufour 520 GL | Eurus":{"image":"https://www.booking-manager.com/wbm2/bmdoc/18855601286503017_MAT_8479.webp?width=1024&defaultToEmpty=true","images":["https://www.booking-manager.com/wbm2/bmdoc/18855601286503017_MAT_8479.webp?width=1024&defaultToEmpty=true","https://www.booking-manager.com/wbm2/bmdoc/8347511085603017_DSC02405.webp?width=1024&defaultToEmpty=true","https://www.booking-manager.com/wbm2/bmdoc/18856101286503017_MAT_8526.webp?width=1024&defaultToEmpty=true","https://www.booking-manager.com/wbm2/bmdoc/18855571286503017_MAT_8476.webp?width=1024&defaultToEmpty=true"],"source":"booking-manager"},"Dufour 56 Exclusive | Barmaley":{"image":"https://www.booking-manager.com/wbm2/bmdoc/27152321634803017_18867641286503017_Barma7_MAT_8567.webp?width=1024&defaultToEmpty=true","images":["https://www.booking-manager.com/wbm2/bmdoc/27152321634803017_18867641286503017_Barma7_MAT_8567.webp?width=1024&defaultToEmpty=true","https://www.booking-manager.com/wbm2/bmdoc/3533036410000103017_Barmaley_interior.webp?width=1024&defaultToEmpty=true","https://www.booking-manager.com/wbm2/bmdoc/27152351634803017_Barmaley_uth-photo-19032020-247.webp?width=1024&defaultToEmpty=true","https://www.booking-manager.com/wbm2/bmdoc/18849031286503017_MAT_8650.webp?width=1024&defaultToEmpty=true"],"source":"booking-manager"},"Dufour 470 | Andreja":{"image":"https://ws.nausys.com/CBMS-external/rest/yacht/29034578/pictures/main.jpg","images":["https://ws.nausys.com/CBMS-external/rest/yacht/29034578/pictures/main.jpg","https://ws.nausys.com/CBMS-external/rest/yacht/29034578/pictures/n1.jpg","https://ws.nausys.com/CBMS-external/rest/yacht/29034578/pictures/n2.jpg","https://ws.nausys.com/CBMS-external/rest/yacht/29034578/pictures/n3.jpg"],"source":"nausys"},"Bavaria C57 Style | Mina":{"image":"https://ws.nausys.com/CBMS-external/rest/yacht/37413047/pictures/main.jpg","images":["https://ws.nausys.com/CBMS-external/rest/yacht/37413047/pictures/main.jpg","https://ws.nausys.com/CBMS-external/rest/yacht/37413047/pictures/n.jpg","https://ws.nausys.com/CBMS-external/rest/yacht/37413047/pictures/n1.jpg","https://ws.nausys.com/CBMS-external/rest/yacht/37413047/pictures/n2.jpg"],"source":"nausys"},"Bavaria C50 Holiday | Insomnia":{"image":"https://ws.nausys.com/CBMS-external/rest/yacht/32790647/pictures/main.jpg","images":["https://ws.nausys.com/CBMS-external/rest/yacht/32790647/pictures/main.jpg","https://ws.nausys.com/CBMS-external/rest/yacht/32790647/pictures/n%20%281%29.jpg","https://ws.nausys.com/CBMS-external/rest/yacht/32790647/pictures/n%20%282%29.jpg","https://ws.nausys.com/CBMS-external/rest/yacht/32790647/pictures/p%20%281%29.jpg"],"source":"nausys"},"Oceanis 51.1 | Sea Eagle II":{"image":"https://ws.nausys.com/CBMS-external/rest/yacht/78251452/pictures/main.jpg","images":["https://ws.nausys.com/CBMS-external/rest/yacht/78251452/pictures/main.jpg","https://ws.nausys.com/CBMS-external/rest/yacht/78251452/pictures/n.jpg","https://ws.nausys.com/CBMS-external/rest/yacht/78251452/pictures/p.jpg","https://ws.nausys.com/CBMS-external/rest/yacht/78251452/pictures/p1.jpg"],"source":"nausys"},"Dufour 520 GL | Dream Planet":{"image":"https://ws.nausys.com/CBMS-external/rest/yacht/10418703/pictures/Dufour-520-dream-planet-ext-01.jpg","images":["https://ws.nausys.com/CBMS-external/rest/yacht/10418703/pictures/Dufour-520-dream-planet-ext-01.jpg","https://ws.nausys.com/CBMS-external/rest/yacht/10418703/pictures/Dufour-520-dream-planet-ext-05.jpg","https://ws.nausys.com/CBMS-external/rest/yacht/10418703/pictures/Dufour-520-dream-planet-ext-07.jpg","https://ws.nausys.com/CBMS-external/rest/yacht/10418703/pictures/Dufour-520-dream-planet-ext-08.jpg"],"source":"nausys"},"Oceanis 46.1 | Arianna":{"image":"https://ws.nausys.com/CBMS-external/rest/yacht/39013124/pictures/main.jpg","images":["https://ws.nausys.com/CBMS-external/rest/yacht/39013124/pictures/main.jpg","https://ws.nausys.com/CBMS-external/rest/yacht/39013124/pictures/n1.jpg","https://ws.nausys.com/CBMS-external/rest/yacht/39013124/pictures/n2.jpg","https://ws.nausys.com/CBMS-external/rest/yacht/39013124/pictures/p1.jpg"],"source":"nausys"},"D&D Kufner 54 | Six on the Sea":{"image":"https://ws.nausys.com/CBMS-external/rest/yacht/50699473/pictures/WhatsApp%20Image%202024-10-30%20at%2009.45.24.jpg","images":["https://ws.nausys.com/CBMS-external/rest/yacht/50699473/pictures/WhatsApp%20Image%202024-10-30%20at%2009.45.24.jpg","https://ws.nausys.com/CBMS-external/rest/yacht/50699473/pictures/WhatsApp%20Image%202024-10-30%20at%2009.45.25%20%282%29.jpg","https://ws.nausys.com/CBMS-external/rest/yacht/50699473/pictures/WhatsApp%20Image%202024-10-30%20at%2009.45.25%20%285%29.jpg","https://ws.nausys.com/CBMS-external/rest/yacht/50699473/pictures/WhatsApp%20Image%202024-10-30%20at%2009.45.25%20%288%29.jpg"],"source":"nausys"},"Bavaria C45 | Alma Libre VIII":{"image":"https://ws.nausys.com/CBMS-external/rest/yachtModel/8097042/pictures/main.jpeg","images":["https://ws.nausys.com/CBMS-external/rest/yachtModel/8097042/pictures/main.jpeg"],"source":"nausys-model"},"Oceanis 46.1 | Mary Too":{"image":"https://ws.nausys.com/CBMS-external/rest/yacht/23201985/pictures/main.jpg","images":["https://ws.nausys.com/CBMS-external/rest/yacht/23201985/pictures/main.jpg","https://ws.nausys.com/CBMS-external/rest/yacht/23201985/pictures/n.jpg","https://ws.nausys.com/CBMS-external/rest/yacht/23201985/pictures/n1.jpg","https://ws.nausys.com/CBMS-external/rest/yacht/23201985/pictures/n10.jpg"],"source":"nausys"},"Sun Odyssey 490 | Oracle":{"image":"https://ws.nausys.com/CBMS-external/rest/yachtModel/7819782/pictures/main.png","images":["https://ws.nausys.com/CBMS-external/rest/yachtModel/7819782/pictures/main.png"],"source":"nausys-model"}};
+
+    const FALLBACK_CSV = "Charter-Übersicht Mai 2027 (22.05. – 29.05.2027) – inkl. optimierter OceanChill-Option (Stand 30.11.2026),,,,,,,,,,,,,,\n\"Kriterien: Monohull, ≥ 5 Kabinen (wenn möglich Einzel-/Stockbetten), Rollgroß (Must-have), keine Selbstwendefock (Must-have), neuere Baujahre | Hauptrevier: Zadar, Biograd, Šibenik\",,,,,,,,,,,,,,\n,,,,,,,,,,,,,,\nFixkosten & Crew-Parameter,,,,,,,,,,,,,,\nCrew-Größe (Personen),6,,,,,,,,,,,,,\n\"Tourismussteuer (1,33 €/Pers./Nacht = 9,31 €/Woche)\",\"55,86 €\",,,,,,,,,,,,,\nNavionics,\"60,00 €\",,,,,,,,,,,,,\nSkipper-Haftpflicht + Kautions- & Rücktrittsversicherung (Yacht-Pool),\"520,00 €\",,,,,,,,,,,,,\nSumme Fixkosten (ohne Boot),\"635,86 €\",,,,,,,,,,,,,\n,,,,,,,,,,,,,,\nVercharterer / Agentur,Boot (Modell & Name),Bootsmiete,Oblig. Extras / Transit Log,Kaution / Vers. (lokal),Total (inkl. Fixkosten),Pro Person,Marina,Fahrzeit von KLU,Kabinen / Betten,Baujahr,Segel (Rollgroß / Genua),\"Kommentar (Ausstattung, Kaution, offene Prüfpunkte)\",Status / Option,Link\n1. REVIER: KROATIEN – DALMATIEN (ZADAR / BIOGRAD / ŠIBENIK / TROGIR),,,,,,,,,,,,,,\nCharterbar Yachting,Oceanis 51.1 | OceanChill,\"3.420,92 €\",\"500,00 €\",\"0,00 €\",\"4.556,78 €\",\"759,46 €\",\"Primošten, Marina Kremik\",5:56,5 + 1 (10+1+1),2025,Rollgroß / Rollgenua (lt. CB alle Kriterien erfüllt),\"TOP-FAVORIT (OPTIMIERT 30.11.): 15,94 m, 3+1 WC, alle Must- & Nice-to-haves erfüllt (BBQ, Teak, E-WC); 3.420,92 € (4x -5%: Frühb., Sonder, Non-Refundable/100% Zahlung, CBY Black Friday) bzw. 3.600,98 € mit Standard-Storno & 50% Anzahlung; Comfort Pack Premium 500 € (inkl. AB, 35 GB WLAN, SUP); Kaution 3.000 €.\",Optimierte Option ID 924486585 – gültig bis heute 30.11.2026!,https://ws.nausys.com/CBMS-external/rest/yacht/53722196/html?lang=de&rid=924486585&rsc=ffead5086031c112dbf1165a11db9628\nBoataround (Euronautic),Bavaria C45 | Bella,,\"320,00 €\",\"0,00 €\",,,\"Biograd na Moru, Marina Kornati\",5:06,5 (2 Doppel + 3 Stockbett + 1 Salon),2024,Rollgroß / lt. Bewertung Rollgenua (prüfen),\"LIVE GEPRÜFT: 13,98 m, 3 Stockbettkabinen!, 2 WC, BBQ, Klima, Heizung, Solar, Inverter; Rating 8,5/10 (4 Bew.); Transit Log 320 €, Kaution 2.200 € (Kautionsvers. 270 € opt.). Mietpreis für 22.–29.05.27 im Link prüfen (Code BF50 = -50 €).\",Angebot Boataround (29.11.2026) – Preis im Link prüfen,https://www.boataround.com/boat/bavaria-c45-bella\nBoataround (Kuboušek),Bavaria C46 | Tulipa,,\"160,00 €\",\"0,00 €\",,,\"Zadar, Marina Zadar\",4:58,5 (4 Doppel + 1 Stockbett + 2 Salon),2026,Rollgroß / Vorsegel prüfen (Bavaria C46 oft SW-Fock!),\"LIVE GEPRÜFT: Neubau 2026!, 14,91 m, 3x E-WC, Klima, Heizung, Solar (kein BBQ gelistet); sehr günstiges Transit Log 160 €, Kaution 3.000 €; AB +80 €, WiFi +30 € opt. Mietpreis für 22.–29.05.27 im Link prüfen (Code BF50 = -50 €).\",Angebot Boataround (29.11.2026) – Preis & Vorsegel prüfen,https://www.boataround.com/boat/bavaria-c46-tulipa\nBoataround (World Yachting),Bavaria C46 | Rib Eye,,\"390,00 €\",\"0,00 €\",,,\"Šibenik, D-Marin Marina Mandalina\",5:31,5 (4 Doppel + 1 Stockbett + 2 Salon),2025,Rollgroß / Vorsegel prüfen (Bavaria C46 oft SW-Fock!),\"LIVE GEPRÜFT: 14,50 m, 3 WC (keine E-WC), BBQ, E-Winschen, Inverter, Klima; Rating 8,0/10 (3 Bew.); Transit Log 390 €, Kaution 3.000 €, AB +120 € opt. Mietpreis für 22.–29.05.27 im Link prüfen (Code BF50 = -50 €).\",Angebot Boataround (29.11.2026) – Preis & Vorsegel prüfen,https://www.boataround.com/boat/bavaria-c46-rib-eye\nCharterbar Yachting,Oceanis 46.1 | Mr.White,\"2.485,20 €\",\"270,00 €\",\"0,00 €\",\"3.391,06 €\",\"565,18 €\",\"Zadar, Marina Zadar (ex Tankerkomerc)\",4:58,5 (10+2),2019,Rollgroß / Rollgenua (lt. CB Grundanf. erfüllt),\"14,60 m, 3 WC, Service Pack 270 € (ohne Außenborder? prüfen); Kaution 3.000 €. Sehr günstig & direkt in Zadar. NauSYS-Link manuell prüfen (BBQ, Teak, E-WC, Betten).\",Angebot CB #202611271909 (ID 924487030),https://ws.nausys.com/CBMS-external/rest/yacht/7840975/html?lang=de&rid=924487030&rsc=81baf25ab88b3401624baca08e37f783\nCharterbar Yachting,Oceanis 51.1 | Anna,\"3.705,00 €\",\"400,00 €\",\"0,00 €\",\"4.740,86 €\",\"790,14 €\",\"Sukošan, D-Marin Dalmacija\",5:04,5 + 1 (10+2),2020,Rollgroß / Rollgenua (lt. CB Grundanf. erfüllt),\"15,94 m, 4 WC, Comfort Pack 400 € (inkl. Außenborder, WLAN unbegrenzt, Cockpitkissen); Kaution 3.000 €. NauSYS-Link manuell prüfen (BBQ, Teak, E-WC, Betten).\",Angebot CB #202611271909 (ID 924487031),https://ws.nausys.com/CBMS-external/rest/yacht/23944243/html?lang=de&rid=924487031&rsc=ca1b897310eb845e312e4206ae5b9e1a\nCharterbar Yachting,Elan Impression 50 | Cupcake,\"3.741,62 €\",\"390,00 €\",\"0,00 €\",\"4.767,48 €\",\"794,58 €\",\"Šibenik, Marina Mandalina\",5:31,5 (10+2),2019,Rollgroß / Rollgenua (lt. CB Grundanf. erfüllt),\"15,20 m, 2 WC, Stützpunktabgabe 390 € (inkl. WLAN, Beiboot; Außenborder prüfen); Kaution 3.000 €. NauSYS-Link manuell prüfen (BBQ, Teak, E-WC, Betten).\",Angebot CB #202611271909 (ID 924487032),https://ws.nausys.com/CBMS-external/rest/yacht/51123905/html?lang=de&rid=924487032&rsc=79f4051216e5995a36d46824ade3cdac\nFirst Class Sailing,Sun Odyssey 519 | Elsa,\"3.113,62 €\",\"390,00 €\",\"0,00 €\",\"4.139,48 €\",\"689,91 €\",\"Rogoznica, Marina Frapa\",5:56,\"5 + 1 (10+2+1, max 12)\",2018,Rollgroß / Rollgenua (lt. Mail bestätigt),\"3 WC (2x E-WC), Basispaket 390 € (inkl. WLAN, Beiboot); OPTIONAL: Grill +100 €, Außenborder +100 €; Kaution 1.500 € (oder Kautionsred. 200 €). Zahlung: 1.089,77 € bis 04.12., 2.023,85 € bis 22.04.\",Option bis Mi 02.12. 23:59 (Black Week Rabatt nur bis 30.11.!),https://ws.nausys.com/CBMS-external/rest/yacht/4032971/html?lang=de&rid=924486269&rsc=2411701ef3f89ecd016522c4df55a696\nAngelina Yachting,Oceanis 51.1 | Seaduction,\"4.452,70 €\",\"470,00 €\",\"0,00 €\",\"5.558,56 €\",\"926,43 €\",\"Trogir, Marina Trogir (ex SCT)\",5:55,\"5 + 1 (10+2+1, max 13)\",2024,Im PDF-Link prüfen (Rollgroß / Genua),\"15,94 m, 3 WC, WiFi gratis, Außenborder gratis bis 12.06. + lt. Žana ZUSÄTZLICH -5% Direktbucher-Rabatt (~223 € Ersparnis noch nicht abgezogen!); Kaution 2.000 € (Kautionsvers. 240 € opt.); Basis Trogir.\",Angebot Angelina #3263 (27.11.2026),Link im PDF-Anhang ClientOffer_3263.pdf ('more info')\nAngelina Yachting,Hanse 548 | Air King,\"3.290,00 €\",\"495,00 €\",\"0,00 €\",\"4.420,86 €\",\"736,81 €\",\"Trogir, Marina Trogir (ex SCT)\",5:55,\"5 + 1 (10+1+1, max 12)\",2018,ACHTUNG: Hanse hat meist Selbstwendefock!,\"16,22 m, 3 WC, WiFi gratis, Außenborder gratis + ZUSÄTZLICH -5% Direktbucher-Rabatt (~165 € noch nicht abgezogen); Kaution 3.000 € (Kautionsvers. 360 € opt.); Basis Trogir & Vorsegel im PDF-Link prüfen.\",Angebot Angelina #3263 (27.11.2026),Link im PDF-Anhang ClientOffer_3263.pdf ('more info')\nAngelina Yachting,Hanse 588 | Jasmine,\"4.219,60 €\",\"495,00 €\",\"0,00 €\",\"5.350,46 €\",\"891,74 €\",\"Trogir, Marina Trogir (ex SCT)\",5:55,\"5 + 1 (10+2+1, max 12)\",2017,ACHTUNG: Hanse hat meist Selbstwendefock!,\"17,20 m, 3 WC, WiFi gratis, Außenborder gratis + ZUSÄTZLICH -5% Direktbucher-Rabatt (~211 € noch nicht abgezogen); Kaution 3.000 € (Kautionsvers. 360 € opt.); Basis Trogir & Vorsegel im PDF-Link prüfen.\",Angebot Angelina #3263 (27.11.2026),Link im PDF-Anhang ClientOffer_3263.pdf ('more info')\nCharterbar Yachting,Elan Impression 50.1 | Lija,\"2.640,71 €\",\"370,00 €\",\"0,00 €\",\"3.646,57 €\",\"607,76 €\",\"Kaštela, Marina Kaštela\",5:52,5 (10+2),2021,Rollgroß / Rollgenua (lt. CB Grundanf. erfüllt),\"15,18 m, 2 WC, Transit Log 370 € (inkl. Außenborder, WLAN); Kaution 2.000 €; weiter südlich (Kaštela). NauSYS-Link manuell prüfen (BBQ, Teak, E-WC).\",Angebot CB #202611271909 (ID 924487029),https://ws.nausys.com/CBMS-external/rest/yacht/13044960/html?lang=de&rid=924487029&rsc=903fe4d2394f451a842d0a9a5fb09835\nCharterbar Yachting,Oceanis 51.1 | True Wind,\"3.779,10 €\",\"395,00 €\",\"0,00 €\",\"4.809,96 €\",\"801,66 €\",\"Trogir, ACI Marina Trogir\",5:55,5 + 1 (10+1+1),2019,Rollgroß / Rollgenua (lt. CB Grundanf. erfüllt),\"15,94 m, 3+1 WC, Außenborder inkl., Charter Pack 395 €; Kaution 2.500 €; Basis Trogir. NauSYS-Link manuell prüfen (BBQ, Teak, E-WC).\",Angebot CB #202611271909 (ID 924487033),https://ws.nausys.com/CBMS-external/rest/yacht/50163105/html?lang=de&rid=924487033&rsc=4245bd731be4dc3696f58d16e331452f\nCharterbar Yachting,Oceanis Yacht 62 | Thora Helen,\"5.595,12 €\",\"660,00 €\",\"0,00 €\",\"6.890,98 €\",\"1.148,50 €\",\"Trogir, Marina Baotić (Seget)\",5:55,4 + 1 (8+1+1),2018,Rollgroß / Rollgenua (lt. CB Grundanf. erfüllt),\"ACHTUNG: Nur 4+1 Kabinen & Basis Trogir! 19,07 m, 2+1 WC, RIB + Außenborder + 20 GB WLAN inkl.; Kaution 3.000 €.\",Angebot CB #202611271909 (ID 924487034),https://ws.nausys.com/CBMS-external/rest/yacht/75062533/html?lang=de&rid=924487034&rsc=de9bb755bfe1cf8f8ee2e971d9dc5c94\nUltra Sailing Croatia (Partner),Bavaria Cruiser 50 | Siegal,\"2.017,60 €\",\"430,00 €\",\"0,00 €\",\"3.083,46 €\",\"513,91 €\",\"Biograd na Moru, Marina Šangulin\",5:18,5 (10+1),2013,Im NauSYS-Link prüfen (Rollgroß/Genua?),\"3 WC, Gratis WiFi, Außenborder bis 12.06. gratis; älteres Baujahr (2013); Kaution 2.000 € (oder Kautionsvers. 240 € opt.).\",Angebot Ultra (ID 924468976) – Fremd-Option war bis 27.11.,https://ws.nausys.com/CBMS-external/rest/yacht/475110/html?lang=de&date=22-05-2027\nUltra Sailing Croatia (Partner),Cyclades 50.5 | Kristina II,\"3.259,68 €\",\"475,00 €\",\"0,00 €\",\"4.370,54 €\",\"728,42 €\",\"Sukošan, D-Marin Dalmacija\",5:04,5 + 1 (10+1+1),2008,Im NauSYS-Link prüfen (Rollgroß/Genua?),\"3 WC, Gratis WiFi, Außenborder bis 12.06. gratis; älteres Baujahr (2008); Kaution 2.000 € (oder Kautionsvers. 240 € opt.).\",Angebot Ultra (ID 924468977),https://ws.nausys.com/CBMS-external/rest/yacht/829531/html?lang=de&date=22-05-2027\nPitter Yachting,Bavaria Cruiser 56 | El Karinjo,\"3.006,75 €\",\"485,00 €\",\"0,00 €\",\"4.127,61 €\",\"687,94 €\",\"Trogir, Marina Baotić (Seget)\",5:55,5 + 1 (12),2016,ACHTUNG: Im Pitter-Link prüfen (lt. Pitter oft SW-Fock),\"16,75 m, 3+1 WC, Rating 4,88/5, Charter Pack 485 € (inkl. Außenborder, 5 GB WLAN), Teak Cockpit & Deck, Generator, Heizung, Inverter, Solar; Kaution 3.000 €; Basis Trogir.\",Angebot Pitter #8289 (ID 924469181),https://www.pitter-yachting.com/en/yacht/El-Karinjo-Bavaria-Cruiser-56-5-+-1-Cab/1051562/\nPitter Yachting,Bavaria Cruiser 46 | Rocky I,\"2.251,50 €\",\"385,00 €\",\"0,00 €\",\"3.272,36 €\",\"545,39 €\",\"Biograd na Moru, Marina Kornati\",5:06,4 (9),2021,Im Pitter-Link prüfen,\"ACHTUNG: Nur 4 Kabinen! 14,27 m, 3 WC, Rating 4,71/5, Charter Pack 385 € (inkl. Außenborder, 5 GB WLAN), Teak im Cockpit, Inverter, Solar, Bugstrahlruder; Kaution 2.000 €.\",Alternativangebot Pitter #8289 (nur 4 Kab.),https://www.pitter-yachting.com/en/yacht/Rocky-I-Bavaria-Cruiser-46-4-Cab/12350683/\nUTH Sailing,Dufour 520 GL | Eurus,\"3.262,50 €\",\"420,00 €\",\"0,00 €\",\"4.318,36 €\",\"719,73 €\",\"Primošten, Marina Kremik\",5:56,5 (10+2: 4 Doppel + Pullman),2018,VERIFIZIERT: Full Batten (kein Rollgroß!) / Rollgenua,\"LIVE GEPRÜFT: 50 ft, 3 WC/Duschen (Ausstattungsliste nennt 4 E-WC), BBQ im Cockpit, Full Teak, Klima, Gen., Inverter, Comfort Pack 420 € (inkl. 2,3 PS AB, 50 GB WiFi); Kaution 2.000 €.\",Angebot UTH (27.11.2026) – Full Batten,https://www.booking-manager.com/wbm2/page.html?view=YachtDetails&addMargins=true&templateType=responsive&companyid=3017&yachtId=1402778160000103017&setlang=en&dateFrom=1810998000000&dateTo=1811570400000&setCurrency=EUR\nUTH Sailing,Dufour 56 Exclusive | Barmaley,\"4.275,00 €\",\"460,00 €\",\"0,00 €\",\"5.370,86 €\",\"895,14 €\",\"Primošten, Marina Kremik\",5:56,\"6 (5+1, 12 Kojen)\",2020,VERIFIZIERT: Full Batten + Selbstwendefock! (Genua +250 € opt.),\"LIVE GEPRÜFT: 56 ft, 3 E-WC, BBQ am Heck, Full Teak, Klima, Gen., 3 E-Winschen, Comfort Pack 460 € (inkl. 6 PS AB, 50 GB WiFi); Kaution 2.500 €. Wieder frei – Option angeboten.\",\"Angebot UTH (30.11.2026) – wieder frei, Verhandlung offen\",https://www.booking-manager.com/wbm2/page.html?view=YachtDetails&addMargins=true&templateType=responsive&companyid=3017&yachtId=2603640530000103017&setlang=en&dateFrom=1810998000000&dateTo=1811570400000&setCurrency=EUR\n2. REVIER: KROATIEN – ISTRIEN (PULA),,,,,,,,,,,,,,\nCharterbar Yachting,Dufour 470 | Andreja,\"3.697,02 €\",\"390,00 €\",\"0,00 €\",\"4.722,88 €\",\"787,15 €\",\"Pula, Marina Tehnomont Veruda\",3:05,5 (10+2),2023,Rollgroß / Rollgenua (lt. CB Grundanf. erfüllt),\"14,85 m, 3 WC, Unterkunftspaket 390 €; Kaution 3.000 €; sehr kurze Anreise ab KLU! NauSYS-Link manuell prüfen (BBQ, Teak, E-WC).\",Angebot CB #202611271909 (ID 924487035),https://ws.nausys.com/CBMS-external/rest/yacht/29034578/html?lang=de&rid=924487035&rsc=5d1feb1d050946a46d4774e6b1999726\nCharterbar Yachting,Bavaria C57 Style | Mina,\"6.634,80 €\",\"445,00 €\",\"0,00 €\",\"7.715,66 €\",\"1.285,94 €\",\"Pula, Marina Tehnomont Veruda\",3:05,5 + 1 (10+1+1),2024,Rollgroß / Rollgenua (lt. CB Grundanf. erfüllt),\"16,73 m, 3+1 WC, Unterkunftspaket 445 €; Kaution 3.500 €; sehr kurze Anreise ab KLU! NauSYS-Link manuell prüfen (BBQ, Teak, E-WC).\",Angebot CB #202611271909 (ID 924487036),https://ws.nausys.com/CBMS-external/rest/yacht/37413047/html?lang=de&rid=924487036&rsc=6014cb59215a5fc73532fcb966b6cdd6\n3. REVIER: ITALIEN – SARDINIEN,,,,,,,,,,,,,,\nCharterbar Yachting,Bavaria C50 Holiday | Insomnia,\"3.997,12 €\",\"390,00 €\",\"0,00 €\",\"5.022,98 €\",\"837,16 €\",\"Sardinien, Golfo Aranci Marina dell'Isola\",Flug / Fähre,5 (10+2),2023,Rollgroß / Rollgenua (lt. CB alle Kriterien erfüllt),\"TOP-ALTERNATIVE (Nr. 2 CB): 15,55 m, 3 WC; lt. CB alle Must- & Nice-to-haves erfüllt! Charter Pack 390 €; Kaution 4.500 €. Hinweis: NauSYS-Link manuell prüfen (Betten/Extras).\",Option bis Mo 30.11.2026 23:59 (ID 924487028),https://ws.nausys.com/CBMS-external/rest/yacht/32790647/html?lang=de&rid=924487028&rsc=42b6a980b53442b796bd52e317ba9f05\nCharterbar Yachting,Oceanis 51.1 | Sea Eagle II,\"3.351,12 €\",\"635,00 €\",\"0,00 €\",\"4.621,98 €\",\"770,33 €\",\"Sardinien, Marina di Portisco\",Flug / Fähre,5 + 1 (10+2+1),2023,Rollgroß / Rollgenua (lt. CB Grundanf. erfüllt),\"15,94 m, 3+1 WC, Service Pack M5 540 € (inkl. 1 SUP, Schnorchel) + 95 € Nationalpark La Maddalena (oblig.); Kaution 3.000 €. NauSYS-Link manuell prüfen.\",Angebot CB #202611271909 (ID 924487039),https://ws.nausys.com/CBMS-external/rest/yacht/78251452/html?lang=de&rid=924487039&rsc=d4fa027fd0a94bfaafdb1a7d70a04a5c\n4. REVIER: ITALIEN – SIZILIEN & AMALFIKÜSTE (SALERNO),,,,,,,,,,,,,,\nCharterbar Yachting,Dufour 520 GL | Dream Planet,\"2.254,35 €\",\"360,00 €\",\"0,00 €\",\"3.250,21 €\",\"541,70 €\",\"Sizilien, Portorosa\",Flug,5 (10+2),2020,Rollgroß / Rollgenua (lt. CB Grundanf. erfüllt),\"15,20 m, 3 WC, Service Pack 360 € + Willkommenspaket; Kaution 4.000 €; sehr günstiger Charterpreis. NauSYS-Link manuell prüfen.\",Angebot CB #202611271909 (ID 924487037),https://ws.nausys.com/CBMS-external/rest/yacht/10418703/html?lang=de&rid=924487037&rsc=1714d84e32e712617c07500e2a657e2e\nCharterbar Yachting,Oceanis 46.1 | Arianna,\"2.814,37 €\",\"540,00 €\",\"0,00 €\",\"3.990,23 €\",\"665,04 €\",\"Sizilien, Portorosa\",Flug,5 (10+2),2024,Rollgroß / Rollgenua (lt. CB Grundanf. erfüllt),\"14,60 m, 3 WC, Service Pack M5 540 € (inkl. 1 SUP, Schnorchel, 1. & letzte Nacht Liegeplatz); Kaution 2.500 €. NauSYS-Link manuell prüfen.\",Option fremd bis 30.11.2026 (ID 924487038),https://ws.nausys.com/CBMS-external/rest/yacht/39013124/html?lang=de&rid=924487038&rsc=b2c99948acd5d4146754fca4670c1ac7\nCharterbar Yachting,D&D Kufner 54 | Six on the Sea,\"3.655,12 €\",\"350,00 €\",\"0,00 €\",\"4.640,98 €\",\"773,50 €\",\"Italien Festland, Salerno\",Flug / Auto,4 + 1 (8+1+1),2025,Rollgroß / Rollgenua (lt. CB Grundanf. erfüllt),\"ACHTUNG: Nur 4+1 Kabinen! 16,60 m, 4+1 WC, Endreinigung 350 €; Kaution 3.500 €. NauSYS-Link manuell prüfen.\",Angebot CB #202611271909 (ID 924487040),https://ws.nausys.com/CBMS-external/rest/yacht/50699473/html?lang=de&rid=924487040&rsc=4a0f2b591bf9381fecbd0bfb53a3482e\n5. REVIER: GRIECHENLAND (IONISCHES MEER & SARONISCHER GOLF),,,,,,,,,,,,,,\nCharterbar Yachting,Bavaria C45 | Alma Libre VIII,\"3.562,50 €\",\"270,00 €\",\"0,00 €\",\"4.468,36 €\",\"744,73 €\",\"Griechenland, Lefkas D-Marin\",Flug / Auto+Fähre,5 (10+2),2022,Rollgroß / Rollgenua (lt. CB Grundanf. erfüllt),\"13,98 m, 2 WC, Service Pack 270 €; Kaution 2.000 €; geschütztes Revier (Lefkas / Ionisches Meer). NauSYS-Link manuell prüfen.\",Option fremd bis 29.11.2026 (ID 924487041),https://ws.nausys.com/CBMS-external/rest/yacht/32633775/html?lang=de&rid=924487041&rsc=f59ec3212960f81bf0d6fb82c4c08b52\nCharterbar Yachting,Oceanis 46.1 | Mary Too,\"3.726,37 €\",\"350,00 €\",\"0,00 €\",\"4.712,23 €\",\"785,37 €\",\"Griechenland, Athen Alimos Marina\",Flug,5 (10+2),2022,Rollgroß / Rollgenua (lt. CB Grundanf. erfüllt),\"14,60 m, 3 WC, Starter Pack 350 € (inkl. 1. & letzte Nacht Hafen), Generator 8h/Tag gratis; Kaution 3.000 €. NauSYS-Link manuell prüfen.\",Angebot CB #202611271909 (ID 924487042),https://ws.nausys.com/CBMS-external/rest/yacht/23201985/html?lang=de&rid=924487042&rsc=4c4cc0433e30d6f68c0033eee6b0c3de\n6. REVIER: TÜRKEI (GÖCEK),,,,,,,,,,,,,,\nCharterbar Yachting,Sun Odyssey 490 | Oracle,\"3.876,00 €\",\"350,00 €\",\"0,00 €\",\"4.861,86 €\",\"810,31 €\",\"Türkei, Setur Göcek Village Port\",Flug,5 + 1 (10+1),2022,Rollgroß / Rollgenua (lt. CB Grundanf. erfüllt),\"14,42 m, 3 WC, Extra Pack 350 € (inkl. Transitlog, Beiboot); Kaution 3.100 €. NauSYS-Link manuell prüfen.\",Angebot CB #202611271909 (ID 924487043),https://ws.nausys.com/CBMS-external/rest/yacht/77888600/html?lang=de&rid=924487043&rsc=ac988cfc8937999bfea9e4903ebb7a56\n7. NOCH OFFENE ANFRAGEN (AUSSTEHEND),,,,,,,,,,,,,,\nQ-Yacht,,,,,,,Zadar / Biograd / Šibenik,,,,,,Anfrage offen (gesendet 27.11.2026),\nSense Sailing Croatia,,,,,,,Zadar / Biograd / Šibenik,,,,,,Anfrage offen (gesendet 27.11.2026),";
+
+    /* =========================================================================
+       SVG FALLBACK & IMAGE HELPERS
+       ========================================================================= */
+    const FALLBACK_SVG_URI = 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500">' +
+      '<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">' +
+      '<stop offset="0%" stop-color="#e3edf5"/><stop offset="100%" stop-color="#c9dae8"/>' +
+      '</linearGradient></defs>' +
+      '<rect width="800" height="500" fill="url(#g)"/>' +
+      '<path d="M400 95 L400 330 M400 110 L535 305 L400 305 Z M400 140 L300 295 L400 295 Z" fill="#0e2841" fill-opacity="0.16" stroke="#0e2841" stroke-opacity="0.35" stroke-width="5" stroke-linejoin="round"/>' +
+      '<path d="M210 340 Q400 375 590 340 Q560 390 400 395 Q240 390 210 340 Z" fill="#0c6aa3" fill-opacity="0.28"/>' +
+      '<path d="M120 415 Q260 395 400 415 T680 415" fill="none" stroke="#0c6aa3" stroke-opacity="0.3" stroke-width="5" stroke-linecap="round"/>' +
+      '</svg>'
+    );
+
+    function resolveBoatImages(boatRaw, sheetImageCol) {
+      const sheetUrls = String(sheetImageCol || '')
+        .split(/[\s,|;\n]+/)
+        .map((u) => u.trim())
+        .filter((u) => /^https?:\/\//i.test(u));
+
+      const mapEntry = YACHT_IMAGES[boatRaw] || null;
+      const mappedList = mapEntry && Array.isArray(mapEntry.images)
+        ? mapEntry.images.filter((u) => /^https?:\/\//i.test(u))
+        : (mapEntry && mapEntry.image ? [mapEntry.image] : []);
+
+      const combined = [];
+      for (const u of [...sheetUrls, ...mappedList]) {
+        if (u && !combined.includes(u)) combined.push(u);
+      }
+
+      return {
+        coverImage: combined[0] || '',
+        galleryImages: combined,
+        hasRealImage: combined.length > 0,
+        imageSource: sheetUrls.length ? 'sheet' : (mapEntry ? mapEntry.source : '')
+      };
+    }
+
+    function handleImageError(imgEl) {
+      if (!imgEl || imgEl.dataset.fallbackApplied === '1') return;
+      imgEl.dataset.fallbackApplied = '1';
+      imgEl.src = FALLBACK_SVG_URI;
+    }
+
+    /* =========================================================================
+       STATE
+       ========================================================================= */
+    const STORAGE_KEY_CFG = 'charter2027_sheet_cfg_v1';
+    const state = {
+      config: loadConfig(),
+      dataSource: 'loading',
+      lastSync: null,
+      sheetTitle: 'Segeltörn Mai 2027 · Yacht-Übersicht',
+      sheetCriteria: '',
+      crew: DEFAULT_CONFIG.defaultCrew,
+      fixCosts: {
+        taxPerPerson: DEFAULT_CONFIG.defaultTaxPerPersonWeek,
+        navionics: DEFAULT_CONFIG.defaultNavionics,
+        insurance: DEFAULT_CONFIG.defaultInsurance
+      },
+      sheetFixDefaults: {
+        crew: DEFAULT_CONFIG.defaultCrew,
+        taxPerPerson: DEFAULT_CONFIG.defaultTaxPerPersonWeek,
+        navionics: DEFAULT_CONFIG.defaultNavionics,
+        insurance: DEFAULT_CONFIG.defaultInsurance
+      },
+      fixEditedManually: false,
+      boats: [],
+      inquiries: [],
+      regionFilter: 'all',
+      filters: {
+        mustHaves: false,
+        options: false,
+        priced: false,
+        hasImage: false,
+        shortDrive: false,
+        bbq: false,
+        ewc: false,
+        teak: false,
+        bunk: false
+      },
+      search: '',
+      sort: 'sheet',
+      view: 'cards',
+      compareIds: [],
+      activeDetailId: null,
+      activeGalleryIndex: 0
+    };
+
+    function loadConfig() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY_CFG) || 'null');
+        if (saved && typeof saved === 'object') {
+          return { ...DEFAULT_CONFIG, ...saved };
+        }
+      } catch (_) {}
+      return { ...DEFAULT_CONFIG };
+    }
+
+    /* =========================================================================
+       CSV & GOOGLE SHEETS PARSER
+       ========================================================================= */
+    function parseCsvToRows(text) {
+      const rows = [];
+      let row = [];
+      let cell = '';
+      let inQuotes = false;
+      const s = text.replace(/^\uFEFF/, '');
+      for (let i = 0; i < s.length; i++) {
+        const ch = s[i];
+        const next = s[i + 1];
+        if (inQuotes) {
+          if (ch === '"' && next === '"') {
+            cell += '"';
+            i++;
+          } else if (ch === '"') {
+            inQuotes = false;
+          } else {
+            cell += ch;
+          }
+        } else {
+          if (ch === '"') {
+            inQuotes = true;
+          } else if (ch === ',') {
+            row.push(cell);
+            cell = '';
+          } else if (ch === '\r' && next === '\n') {
+            row.push(cell);
+            rows.push(row);
+            row = [];
+            cell = '';
+            i++;
+          } else if (ch === '\n' || ch === '\r') {
+            row.push(cell);
+            rows.push(row);
+            row = [];
+            cell = '';
+          } else {
+            cell += ch;
+          }
+        }
+      }
+      if (cell.length > 0 || row.length > 0) {
+        row.push(cell);
+        rows.push(row);
+      }
+      return rows;
+    }
+
+    function parseEuro(raw) {
+      if (raw === null || raw === undefined) return null;
+      if (typeof raw === 'number') return Number.isFinite(raw) ? raw : null;
+      let str = String(raw).trim();
+      if (!str) return null;
+      str = str.replace(/[€\s\u00A0]/g, '');
+      if (!str || !/\d/.test(str)) return null;
+      const lastComma = str.lastIndexOf(',');
+      const lastDot = str.lastIndexOf('.');
+      if (lastComma > -1 && lastDot > -1) {
+        if (lastComma > lastDot) {
+          str = str.replace(/\./g, '').replace(',', '.');
+        } else {
+          str = str.replace(/,/g, '');
+        }
+      } else if (lastComma > -1) {
+        str = str.replace(',', '.');
+      }
+      const num = Number(str);
+      return Number.isFinite(num) ? num : null;
+    }
+
+    function parseYear(raw) {
+      const n = parseEuro(raw);
+      if (!n) return null;
+      const yr = Math.round(n);
+      return yr >= 1980 && yr <= 2035 ? yr : null;
+    }
+
+    function parseDriveMinutes(raw) {
+      if (!raw) return null;
+      const m = String(raw).trim().match(/^(\d{1,2}):(\d{2})$/);
+      if (!m) return null;
+      return parseInt(m[1], 10) * 60 + parseInt(m[2], 10);
+    }
+
+    function normalizeRegionMeta(sectionHeader) {
+      const upper = sectionHeader.toUpperCase();
+      if (upper.includes('DALMATIEN')) {
+        return { key: 'dalmatien', label: 'Dalmatien', fullTitle: sectionHeader, preferred: true };
+      }
+      if (upper.includes('ISTRIEN')) {
+        return { key: 'istrien', label: 'Istrien', fullTitle: sectionHeader, preferred: false };
+      }
+      if (upper.includes('SARDINIEN')) {
+        return { key: 'sardinien', label: 'Sardinien', fullTitle: sectionHeader, preferred: false };
+      }
+      if (upper.includes('SIZILIEN') || upper.includes('SALERNO') || upper.includes('AMALFI')) {
+        return { key: 'sizilien', label: 'Sizilien / Salerno', fullTitle: sectionHeader, preferred: false };
+      }
+      if (upper.includes('GRIECHENLAND')) {
+        return { key: 'griechenland', label: 'Griechenland', fullTitle: sectionHeader, preferred: false };
+      }
+      if (upper.includes('TÜRKEI') || upper.includes('TUERKEI')) {
+        return { key: 'tuerkei', label: 'Türkei', fullTitle: sectionHeader, preferred: false };
+      }
+      if (upper.includes('OFFENE ANFRAGEN')) {
+        return { key: 'inquiries', label: 'Offene Anfragen', fullTitle: sectionHeader, preferred: false, isInquiries: true };
+      }
+      const slug = sectionHeader.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'sonstige';
+      return { key: slug, label: sectionHeader.replace(/^\d+\.\s*REVIER:\s*/i, ''), fullTitle: sectionHeader, preferred: false };
+    }
+
+    function analyzeBoat(item) {
+      const cabinsStr = item.cabins || '';
+      const sailsStr = item.sails || '';
+      const commentStr = item.comment || '';
+      const statusStr = item.status || '';
+      const combined = `${cabinsStr} ${sailsStr} ${commentStr} ${statusStr}`;
+      const lowerComment = commentStr.toLowerCase();
+      const lowerStatus = statusStr.toLowerCase();
+
+      let model = item.boatRaw;
+      let yachtName = '';
+      if (item.boatRaw.includes('|')) {
+        const parts = item.boatRaw.split('|');
+        model = parts[0].trim();
+        yachtName = parts.slice(1).join('|').trim();
+      }
+
+      const cabMatch = cabinsStr.trim().match(/^(\d+)/);
+      const mainCabins = cabMatch ? parseInt(cabMatch[1], 10) : null;
+      const cabinsOk = mainCabins !== null ? mainCabins >= 5 : !/nur\s*4/i.test(commentStr);
+
+      let rollMain = 'check';
+      if (/full\s*batten|kein\s*rollgroß/i.test(sailsStr)) {
+        rollMain = 'fail';
+      } else if (/im\s+(pdf|nausys|pitter)-link\s+prüfen/i.test(sailsStr)) {
+        rollMain = 'check';
+      } else if (/rollgroß/i.test(sailsStr) && !/rollgroß\/genua\?/i.test(sailsStr)) {
+        rollMain = 'ok';
+      }
+
+      let genoa = 'check';
+      if (/selbstwendefock|sw-fock/i.test(sailsStr)) {
+        if (/genua\s*(kostenlos|inkl)/i.test(combined)) {
+          genoa = 'ok';
+        } else if (/meist|oft|prüfen/i.test(sailsStr)) {
+          genoa = 'warn';
+        } else {
+          genoa = 'fail';
+        }
+      } else if (/rollgenua/i.test(sailsStr) && !/prüfen/i.test(sailsStr)) {
+        genoa = 'ok';
+      } else if (/rollgenua/i.test(sailsStr)) {
+        genoa = 'warn';
+      }
+
+      const mustHavesOk = cabinsOk && rollMain === 'ok' && genoa === 'ok';
+      const hasCompromise = !cabinsOk || rollMain === 'fail' || genoa === 'fail';
+
+      const commentForFeatures = lowerComment.replace(/nausys-link manuell prüfen[^.]*/g, '');
+      const allCriteriaClaimed = /alle\s*(must-?\s*&\s*nice-to-haves|kriterien)\s*erfüllt/i.test(combined);
+
+      const hasBBQ = allCriteriaClaimed ? true : (/kein(en)?\s*(bbq|grill)/i.test(commentForFeatures) ? false : (/(bbq|grill)/i.test(commentForFeatures) ? true : null));
+      const hasTeak = allCriteriaClaimed ? true : (/kein\s*teak/i.test(commentForFeatures) ? false : (/teak/i.test(commentForFeatures) ? true : null));
+      const hasEWC = allCriteriaClaimed ? true : (/kein(e)?\s*e-wc/i.test(commentForFeatures) ? false : (/e-wc/i.test(commentForFeatures) ? true : null));
+      const hasBunk = /stockbett|pullman/i.test(cabinsStr + ' ' + commentForFeatures);
+      const hasOutboardIncl = /(außenborder|ab)\s*(inkl|gratis)|(inkl\.[^)]*\bab\b)|(inkl\.[^)]*außenborder)/i.test(commentForFeatures);
+      const hasAC = /\bklima\b/i.test(commentForFeatures);
+      const hasHeating = /\bheizung\b/i.test(commentForFeatures);
+      const hasSolar = /\bsolar\b/i.test(commentForFeatures);
+      const hasInverter = /\binverter\b/i.test(commentForFeatures);
+      const hasGenerator = /\b(generator|gen\.)\b/i.test(commentForFeatures);
+      const hasBowThruster = /\bbugstrahlruder\b/i.test(commentForFeatures);
+      const hasWifi = /\b(wlan|wifi)\b/i.test(commentForFeatures);
+      const hasEWinches = /\be-winschen\b/i.test(commentForFeatures);
+      const hasSUP = /\bsup\b/i.test(commentForFeatures);
+      const hasDirectDiscount = /-5%\s*direktbucher/i.test(commentStr);
+
+      const lenMatch = commentStr.match(/(\d{2}(?:[.,]\d{1,2})?\s*m|\d{2}\s*ft)/i);
+      const wcMatch = commentStr.match(/(\d+(?:\+\d+)?x?\s*(?:E-)?WC(?:\/Duschen)?)/i);
+      const depMatch = commentStr.match(/Kaution\s+([\d.]+\s*€)/i);
+
+      const isForeignOption = /option\s*fremd|fremd-option/i.test(lowerStatus);
+      const isTopFavorite = /top-favorit/i.test(lowerComment);
+      const isValuePick = /top\s*preis[-\s]*leistung/i.test(combined) || /mr\.?\s*white/i.test(yachtName || item.boatRaw);
+      const isTopAlt = /top-alternative/i.test(lowerComment);
+      const isOwnOption = !isForeignOption && (
+        isTopFavorite ||
+        /option\s*(id|bis)/i.test(lowerStatus) ||
+        /verhandlung\s*offen|option\s*angeboten|option\s*angefragt/i.test(lowerStatus + ' ' + lowerComment)
+      );
+      const isPriceOpen = item.charterPrice === null;
+
+      const rawLink = (item.link || '').trim();
+      const hasUrl = /^https?:\/\//i.test(rawLink);
+      const isNausys = hasUrl && /nausys\.com/i.test(rawLink);
+
+      const media = resolveBoatImages(item.boatRaw, item.sheetImageCol);
+
+      return {
+        ...item,
+        model,
+        yachtName,
+        mainCabins,
+        cabinsOk,
+        rollMain,
+        genoa,
+        mustHavesOk,
+        hasCompromise,
+        attributes: {
+          length: lenMatch ? lenMatch[1] : null,
+          wc: wcMatch ? wcMatch[1] : null,
+          deposit: depMatch ? depMatch[1] : null
+        },
+        features: {
+          bbq: hasBBQ === true,
+          teak: hasTeak === true,
+          ewc: hasEWC === true,
+          bbqState: hasBBQ,
+          teakState: hasTeak,
+          ewcState: hasEWC,
+          bunk: hasBunk,
+          outboardIncl: hasOutboardIncl,
+          ac: hasAC,
+          heating: hasHeating,
+          solar: hasSolar,
+          inverter: hasInverter,
+          generator: hasGenerator,
+          bowThruster: hasBowThruster,
+          wifi: hasWifi,
+          ewinches: hasEWinches,
+          sup: hasSUP,
+          directDiscount: hasDirectDiscount
+        },
+        isForeignOption,
+        isTopFavorite,
+        isValuePick,
+        isTopAlt,
+        isOwnOption,
+        isPriceOpen,
+        hasUrl,
+        url: hasUrl ? rawLink : '',
+        isNausys,
+        ...media
+      };
+    }
+
+    function parseSheetRows(rows) {
+      if (!Array.isArray(rows) || rows.length < 10) {
+        throw new Error('Ungültige Tabellenstruktur');
+      }
+
+      let title = 'Segeltörn Mai 2027 · Yacht-Übersicht';
+      let criteria = '';
+      let defaultCrew = DEFAULT_CONFIG.defaultCrew;
+      let taxPerPerson = DEFAULT_CONFIG.defaultTaxPerPersonWeek;
+      let navionics = DEFAULT_CONFIG.defaultNavionics;
+      let insurance = DEFAULT_CONFIG.defaultInsurance;
+
+      let headerIdx = -1;
+      for (let i = 0; i < Math.min(rows.length, 25); i++) {
+        const r = rows[i] || [];
+        const c0 = String(r[0] || '').trim();
+        const c1 = String(r[1] || '').trim();
+        if (i === 0 && c0) title = c0;
+        if (i === 1 && c0) criteria = c0;
+
+        if (/crew-größe/i.test(c0)) {
+          const parsedCrew = parseEuro(c1);
+          if (parsedCrew && parsedCrew >= 1 && parsedCrew <= 20) defaultCrew = Math.round(parsedCrew);
+        }
+        if (/tourismussteuer/i.test(c0)) {
+          const m = c0.match(/=\s*([\d.,]+)\s*€\/woche/i);
+          if (m) {
+            const parsedRate = parseEuro(m[1]);
+            if (parsedRate !== null) taxPerPerson = parsedRate;
+          } else {
+            const totalTax = parseEuro(c1);
+            if (totalTax !== null && defaultCrew > 0) taxPerPerson = +(totalTax / defaultCrew).toFixed(2);
+          }
+        }
+        if (/navionics/i.test(c0)) {
+          const v = parseEuro(c1);
+          if (v !== null) navionics = v;
+        }
+        if (/yacht-pool|skipper-haftpflicht/i.test(c0)) {
+          const v = parseEuro(c1);
+          if (v !== null) insurance = v;
+        }
+
+        if (/vercharterer/i.test(c0) && /boot/i.test(c1)) {
+          headerIdx = i;
+          break;
+        }
+      }
+
+      if (headerIdx === -1) {
+        throw new Error('Spaltenkopf (Vercharterer / Boot) nicht gefunden');
+      }
+
+      // Check optional Column P (index 15) or any "Bild-URL" header
+      const headerRow = rows[headerIdx] || [];
+      let imageColIdx = 15;
+      headerRow.forEach((h, idx) => {
+        if (/bild|image|foto/i.test(String(h || ''))) imageColIdx = idx;
+      });
+
+      const boats = [];
+      const inquiries = [];
+      let currentRegion = normalizeRegionMeta('1. REVIER: KROATIEN – DALMATIEN');
+      let orderIndex = 0;
+
+      for (let i = headerIdx + 1; i < rows.length; i++) {
+        const r = rows[i] || [];
+        const c0 = String(r[0] || '').trim();
+        const c1 = String(r[1] || '').trim();
+        const c7 = String(r[7] || '').trim();
+        const c13 = String(r[13] || '').trim();
+
+        if (!c0 && !c1) continue;
+
+        if (c0 && !c1 && !c7 && !c13 && (/^\d+\.\s*/.test(c0) || /revier:|offene anfragen/i.test(c0))) {
+          currentRegion = normalizeRegionMeta(c0);
+          continue;
+        }
+
+        if (currentRegion.isInquiries || !c1) {
+          inquiries.push({
+            id: `inq-${i}`,
+            agency: c0,
+            marina: c7 || 'Zadar / Biograd / Šibenik',
+            status: c13 || 'Anfrage offen',
+            comment: String(r[12] || '').trim()
+          });
+          continue;
+        }
+
+        const item = {
+          id: `boat-${orderIndex}`,
+          order: orderIndex++,
+          region: currentRegion,
+          agency: c0,
+          boatRaw: c1,
+          charterPrice: parseEuro(r[2]),
+          obligExtras: parseEuro(r[3]) ?? 0,
+          localDeposit: parseEuro(r[4]) ?? 0,
+          marina: c7,
+          driveTime: String(r[8] || '').trim(),
+          driveMinutes: parseDriveMinutes(r[8]),
+          cabins: String(r[9] || '').trim(),
+          year: parseYear(r[10]),
+          sails: String(r[11] || '').trim(),
+          comment: String(r[12] || '').trim(),
+          status: c13,
+          link: String(r[14] || '').trim(),
+          sheetImageCol: String(r[imageColIdx] || '').trim()
+        };
+
+        boats.push(analyzeBoat(item));
+      }
+
+      return {
+        title,
+        criteria,
+        defaults: { crew: defaultCrew, taxPerPerson, navionics, insurance },
+        boats,
+        inquiries
+      };
+    }
+
+    /* =========================================================================
+       LIVE GOOGLE SHEET FETCH
+       ========================================================================= */
+    async function fetchViaCsv(url) {
+      const sep = url.includes('?') ? '&' : '?';
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 8000);
+      try {
+        const res = await fetch(`${url}${sep}_ts=${Date.now()}`, {
+          cache: 'no-store',
+          signal: controller.signal
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const text = await res.text();
+        if (/^\s*<!doctype\s+html|^\s*<html/i.test(text)) {
+          throw new Error('Google-Login-Seite erhalten (Sheet vermutlich noch privat)');
+        }
+        return parseSheetRows(parseCsvToRows(text));
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    function fetchViaGvizJsonp(sheetId, sheetName) {
+      return new Promise((resolve, reject) => {
+        const cbName = `__gvizCb_${Date.now()}_${Math.floor(Math.random() * 10000)}`;
+        const script = document.createElement('script');
+        let done = false;
+
+        const cleanup = () => {
+          done = true;
+          delete window[cbName];
+          if (script.parentNode) script.parentNode.removeChild(script);
+        };
+
+        const timer = setTimeout(() => {
+          if (!done) {
+            cleanup();
+            reject(new Error('JSONP Timeout'));
+          }
+        }, 7000);
+
+        window[cbName] = (resp) => {
+          clearTimeout(timer);
+          cleanup();
+          try {
+            if (!resp || resp.status === 'error' || !resp.table || !resp.table.rows) {
+              reject(new Error('Ungültige Google-Visualization-Antwort'));
+              return;
+            }
+            const rows = resp.table.rows.map((r) =>
+              (r.c || []).map((cell) => {
+                if (!cell) return '';
+                if (typeof cell.v === 'string' && cell.v.startsWith('Date(') && cell.f) {
+                  return cell.f;
+                }
+                if (typeof cell.v === 'number') {
+                  return cell.v;
+                }
+                return cell.f !== undefined && cell.f !== null ? String(cell.f) : (cell.v ?? '');
+              })
+            );
+            resolve(parseSheetRows(rows));
+          } catch (err) {
+            reject(err);
+          }
+        };
+
+        script.onerror = () => {
+          clearTimeout(timer);
+          cleanup();
+          reject(new Error('JSONP Ladevorgang fehlgeschlagen'));
+        };
+
+        script.src = `https://docs.google.com/spreadsheets/d/${encodeURIComponent(sheetId)}/gviz/tq?sheet=${encodeURIComponent(sheetName)}&headers=0&tqx=responseHandler:${cbName}&_ts=${Date.now()}`;
+        document.head.appendChild(script);
+      });
+    }
+
+    async function loadSheetData({ isManualReload = false } = {}) {
+      setSyncUi('loading', 'Synchronisiere Google Sheet…');
+
+      const { sheetId, sheetName, publishedCsvUrl } = state.config;
+      const gvizCsvUrl = `https://docs.google.com/spreadsheets/d/${encodeURIComponent(sheetId)}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(sheetName)}&headers=0`;
+
+      try {
+        let parsed = null;
+        if (publishedCsvUrl && publishedCsvUrl.trim()) {
+          parsed = await fetchViaCsv(publishedCsvUrl.trim());
+        } else {
+          try {
+            parsed = await fetchViaCsv(gvizCsvUrl);
+          } catch (_) {
+            parsed = await fetchViaGvizJsonp(sheetId, sheetName);
+          }
+        }
+        applyParsedData(parsed, 'live');
+        if (isManualReload) showToast('Live-Daten aus Google Sheet aktualisiert ✓');
+      } catch (err) {
+        console.info('Live Google Sheet fetch fallback to snapshot:', err.message);
+        const fallbackParsed = parseSheetRows(parseCsvToRows(FALLBACK_CSV));
+        applyParsedData(fallbackParsed, 'snapshot');
+        if (isManualReload) {
+          showToast('Sheet noch nicht öffentlich freigegeben – Snapshot geladen');
+        }
+      }
+    }
+
+    function applyParsedData(parsed, source) {
+      state.dataSource = source;
+      state.lastSync = new Date();
+      state.sheetTitle = parsed.title || 'Segeltörn Mai 2027 · Yacht-Übersicht';
+      state.sheetCriteria = parsed.criteria || '';
+      state.boats = parsed.boats;
+      state.inquiries = parsed.inquiries;
+      state.sheetFixDefaults = { ...parsed.defaults };
+
+      if (!state.fixEditedManually) {
+        state.fixCosts = {
+          taxPerPerson: parsed.defaults.taxPerPerson,
+          navionics: parsed.defaults.navionics,
+          insurance: parsed.defaults.insurance
+        };
+      }
+
+      const validIds = new Set(state.boats.map((b) => b.id));
+      state.compareIds = state.compareIds.filter((id) => validIds.has(id));
+
+      updateHeaderLinks();
+      if (source === 'live') {
+        const hhmm = state.lastSync.toLocaleTimeString('de-AT', { hour: '2-digit', minute: '2-digit' });
+        setSyncUi('live', `Live · ${hhmm}`);
+      } else if (source === 'loading') {
+        setSyncUi('loading', 'Lade Google Sheet…');
+      } else {
+        setSyncUi('snapshot', `Snapshot (${state.config.snapshotLabel})`);
+      }
+
+      syncFixInputs();
+      renderAll();
+    }
+
+    function setSyncUi(mode, text) {
+      const pill = document.getElementById('syncPill');
+      const label = document.getElementById('syncPillText');
+      const banner = document.getElementById('syncBanner');
+      pill.className = `sync-pill ${mode}`;
+      label.textContent = text;
+      banner.classList.toggle('hidden', mode !== 'snapshot');
+    }
+
+    function updateHeaderLinks() {
+      const sheetUrl = `https://docs.google.com/spreadsheets/d/${encodeURIComponent(state.config.sheetId)}/edit`;
+      document.getElementById('openSheetLink').href = sheetUrl;
+      document.getElementById('footerMeta').innerHTML =
+        `Quelle: <a href="${sheetUrl}" target="_blank" rel="noopener noreferrer" style="color:var(--ocean); font-weight:600;">Google Sheet „Calc_Mai_2027_aktuell“</a> (Tab: ${escapeHtml(state.config.sheetName)})`;
+    }
+
+    /* =========================================================================
+       CALCULATIONS & FORMATTING
+       ========================================================================= */
+    function getFixCostsTotal() {
+      const tax = state.crew * state.fixCosts.taxPerPerson;
+      return tax + state.fixCosts.navionics + state.fixCosts.insurance;
+    }
+
+    function calcBoatCosts(boat) {
+      const fixTotal = getFixCostsTotal();
+      if (boat.charterPrice === null) {
+        return { fixTotal, total: null, perPerson: null };
+      }
+      const total = boat.charterPrice + boat.obligExtras + boat.localDeposit + fixTotal;
+      const perPerson = total / state.crew;
+      return { fixTotal, total, perPerson };
+    }
+
+    const eurFmt = new Intl.NumberFormat('de-AT', {
+      style: 'currency',
+      currency: 'EUR',
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2
+    });
+
+    function fmtEur(val) {
+      if (val === null || val === undefined || !Number.isFinite(val)) return '–';
+      return eurFmt.format(val);
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    /* =========================================================================
+       FILTERING & SORTING
+       ========================================================================= */
+    function getFilteredBoats() {
+      const q = state.search.trim().toLowerCase();
+      let list = state.boats.filter((b) => {
+        if (state.regionFilter !== 'all' && state.regionFilter !== 'inquiries' && b.region.key !== state.regionFilter) {
+          return false;
+        }
+        if (state.regionFilter === 'inquiries') return false;
+        if (state.filters.mustHaves && !b.mustHavesOk) return false;
+        if (state.filters.options && !(b.isOwnOption || b.isTopFavorite || b.isValuePick || b.isTopAlt)) return false;
+        if (state.filters.priced && b.isPriceOpen) return false;
+        if (state.filters.hasImage && !b.hasRealImage) return false;
+        if (state.filters.shortDrive && (b.driveMinutes === null || b.driveMinutes > 330)) return false;
+        if (state.filters.bbq && !b.features.bbq) return false;
+        if (state.filters.ewc && !b.features.ewc) return false;
+        if (state.filters.teak && !b.features.teak) return false;
+        if (state.filters.bunk && !b.features.bunk) return false;
+
+        if (q) {
+          const hay = `${b.agency} ${b.boatRaw} ${b.marina} ${b.cabins} ${b.sails} ${b.comment} ${b.status} ${b.region.label} ${b.year || ''}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      if (state.sort === 'price-asc') {
+        list = [...list].sort((a, b) => {
+          const ca = calcBoatCosts(a).perPerson;
+          const cb = calcBoatCosts(b).perPerson;
+          if (ca === null && cb === null) return a.order - b.order;
+          if (ca === null) return 1;
+          if (cb === null) return -1;
+          return ca - cb;
+        });
+      } else if (state.sort === 'price-desc') {
+        list = [...list].sort((a, b) => {
+          const ca = calcBoatCosts(a).perPerson;
+          const cb = calcBoatCosts(b).perPerson;
+          if (ca === null && cb === null) return a.order - b.order;
+          if (ca === null) return 1;
+          if (cb === null) return -1;
+          return cb - ca;
+        });
+      } else if (state.sort === 'year-desc') {
+        list = [...list].sort((a, b) => (b.year || 0) - (a.year || 0) || a.order - b.order);
+      } else if (state.sort === 'drive-asc') {
+        list = [...list].sort((a, b) => {
+          const da = a.driveMinutes ?? 99999;
+          const db = b.driveMinutes ?? 99999;
+          return da - db || a.order - b.order;
+        });
+      }
+      return list;
+    }
+
+    function hasActiveFilters() {
+      return state.regionFilter !== 'all' ||
+        state.search.trim().length > 0 ||
+        Object.values(state.filters).some(Boolean);
+    }
+
+    /* =========================================================================
+       RENDERING
+       ========================================================================= */
+    function renderAll() {
+      renderCrewControls();
+      renderSpotlight();
+      renderRegionTabs();
+      renderFilterChips();
+      renderMainList();
+      renderInquiries();
+      renderCompareTray();
+    }
+
+    function syncFixInputs() {
+      document.getElementById('fixTaxInput').value = state.fixCosts.taxPerPerson;
+      document.getElementById('fixNavionicsInput').value = state.fixCosts.navionics;
+      document.getElementById('fixInsuranceInput').value = state.fixCosts.insurance;
+    }
+
+    function renderCrewControls() {
+      document.getElementById('crewReadout').textContent = `${state.crew} Pers.`;
+      document.querySelectorAll('.crew-btn[data-crew]').forEach((btn) => {
+        btn.classList.toggle('active', Number(btn.dataset.crew) === state.crew);
+      });
+      const taxSum = state.crew * state.fixCosts.taxPerPerson;
+      const fixTotal = getFixCostsTotal();
+      document.getElementById('fixcostTotalLabel').textContent = fmtEur(fixTotal);
+      document.getElementById('spotlightCrewNote').textContent =
+        `Für ${state.crew} Pers. inkl. ${fmtEur(fixTotal)} Fixkosten`;
+      document.getElementById('fixBreakdownText').innerHTML =
+        `Fixkosten für <strong>${state.crew} Personen</strong>: ` +
+        `Tourismussteuer <strong>${fmtEur(taxSum)}</strong> (${state.crew} × ${fmtEur(state.fixCosts.taxPerPerson)}) + ` +
+        `Navionics <strong>${fmtEur(state.fixCosts.navionics)}</strong> + ` +
+        `Yacht-Pool <strong>${fmtEur(state.fixCosts.insurance)}</strong> = ` +
+        `<strong>${fmtEur(fixTotal)}</strong>.`;
+    }
+
+    function renderSpotlight() {
+      const container = document.getElementById('spotlightGrid');
+      const section = document.getElementById('spotlightSection');
+      const picks = state.boats.filter((b) => b.isTopFavorite || b.isValuePick || b.isOwnOption || b.isTopAlt).slice(0, 5);
+      if (!picks.length) {
+        section.style.display = 'none';
+        return;
+      }
+      section.style.display = '';
+
+      container.innerHTML = picks.map((b) => {
+        const costs = calcBoatCosts(b);
+        let tagLabel = 'Option';
+        let tagClass = '';
+        if (b.isTopFavorite) {
+          tagLabel = '★ Top-Favorit';
+        } else if (b.isValuePick) {
+          tagLabel = '★ Top Preis-Leistung';
+          tagClass = 'ocean';
+        } else if (b.hasCompromise) {
+          tagLabel = '⚖ Kompromiss';
+          tagClass = 'warn';
+        } else if (b.isTopAlt) {
+          tagLabel = '★ Top-Alt.';
+          tagClass = 'ocean';
+        }
+        const imgSrc = b.coverImage || FALLBACK_SVG_URI;
+        const shortStatus = b.isValuePick && !/top preis/i.test(b.status)
+          ? `${b.marina} · ${b.status}`
+          : (b.status || b.marina);
+
+        return `
+          <button type="button" class="spotlight-card ${(b.isTopFavorite || b.isValuePick) ? 'is-favorite' : ''}" data-open-detail="${b.id}">
+            <div class="spotlight-thumb">
+              <img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(b.model)}" loading="lazy" onerror="handleImageError(this)" />
+            </div>
+            <div class="spotlight-info">
+              <div class="spotlight-top">
+                <span class="spotlight-tag ${tagClass}">${tagLabel}</span>
+                <span class="spotlight-pp nums">${costs.perPerson !== null ? `${fmtEur(costs.perPerson)} p.P.` : 'Preis offen'}</span>
+              </div>
+              <div class="spotlight-title">${escapeHtml(b.model)} ${b.yachtName ? `<span>· ${escapeHtml(b.yachtName)}</span>` : ''}</div>
+              <div class="spotlight-status">${escapeHtml(shortStatus)}</div>
+            </div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderRegionTabs() {
+      const counts = new Map();
+      const order = [];
+      for (const b of state.boats) {
+        if (!counts.has(b.region.key)) {
+          counts.set(b.region.key, { ...b.region, count: 0 });
+          order.push(b.region.key);
+        }
+        counts.get(b.region.key).count++;
+      }
+
+      const tabs = [
+        { key: 'all', label: 'Alle Reviere', count: state.boats.length },
+        ...order.map((k) => {
+          const item = counts.get(k);
+          return {
+            key: item.key,
+            label: item.preferred ? `${item.label} ★` : item.label,
+            count: item.count
+          };
+        })
+      ];
+
+      if (state.inquiries.length > 0) {
+        tabs.push({ key: 'inquiries', label: 'Anfragen', count: state.inquiries.length });
+      }
+
+      document.getElementById('regionTabs').innerHTML = tabs.map((t) => `
+        <button type="button" class="region-pill ${state.regionFilter === t.key ? 'active' : ''}" data-region="${t.key}">
+          <span>${escapeHtml(t.label)}</span>
+          <span class="count nums">${t.count}</span>
+        </button>
+      `).join('');
+    }
+
+    function renderFilterChips() {
+      document.querySelectorAll('.filter-chip[data-filter]').forEach((chip) => {
+        chip.classList.toggle('active', Boolean(state.filters[chip.dataset.filter]));
+      });
+      const extraKeys = ['shortDrive', 'bbq', 'ewc', 'teak', 'bunk'];
+      const extraActive = extraKeys.filter((k) => state.filters[k]).length;
+      const moreBtn = document.getElementById('moreFiltersBtn');
+      moreBtn.classList.toggle('active', extraActive > 0);
+      document.getElementById('moreFiltersCount').textContent = extraActive > 0 ? `(${extraActive})` : '';
+
+      document.getElementById('resetFiltersBtn').classList.toggle('hidden', !hasActiveFilters());
+      document.getElementById('viewCardsBtn').classList.toggle('active', state.view === 'cards');
+      document.getElementById('viewTableBtn').classList.toggle('active', state.view === 'table');
+    }
+
+    function renderCardSummaryBadges(b) {
+      const badges = [];
+
+      // Concise Must-have status pill
+      if (b.mustHavesOk) {
+        badges.push(`<span class="badge badge-ok">✓ Rollgroß &amp; Genua OK</span>`);
+      } else if (b.hasCompromise) {
+        const reasons = [];
+        if (!b.cabinsOk) reasons.push('<5 Kab.');
+        if (b.rollMain === 'fail') reasons.push('Full Batten');
+        if (b.genoa === 'fail') reasons.push('SW-Fock');
+        badges.push(`<span class="badge badge-bad">✕ Kompromiss (${reasons.join(', ')})</span>`);
+      } else {
+        badges.push(`<span class="badge badge-warn">? Segel prüfen</span>`);
+      }
+
+      // Max 3 concise nice-to-haves on the card so it stays airy
+      const extras = [];
+      if (b.features.bbq) extras.push(`<span class="badge badge-info">BBQ</span>`);
+      if (b.features.teak) extras.push(`<span class="badge badge-info">Teak</span>`);
+      if (b.features.ewc) extras.push(`<span class="badge badge-info">E-WC</span>`);
+      if (b.features.bunk) extras.push(`<span class="badge badge-brass">Stockbett</span>`);
+      if (b.features.directDiscount) extras.push(`<span class="badge badge-brass">–5% Direkt</span>`);
+
+      return badges.concat(extras.slice(0, 3)).join('');
+    }
+
+    function renderFullCriteriaBadges(b) {
+      const badges = [];
+      badges.push(b.cabinsOk
+        ? `<span class="badge badge-ok">✓ ≥5 Kabinen</span>`
+        : `<span class="badge badge-bad">✕ &lt;5 Kabinen</span>`);
+
+      if (b.rollMain === 'ok') badges.push(`<span class="badge badge-ok">✓ Rollgroß</span>`);
+      else if (b.rollMain === 'fail') badges.push(`<span class="badge badge-bad">✕ Full Batten</span>`);
+      else badges.push(`<span class="badge badge-warn">? Rollgroß prüfen</span>`);
+
+      if (b.genoa === 'ok') badges.push(`<span class="badge badge-ok">✓ Genua</span>`);
+      else if (b.genoa === 'fail') badges.push(`<span class="badge badge-bad">✕ SW-Fock</span>`);
+      else badges.push(`<span class="badge badge-warn">? Vorsegel prüfen</span>`);
+
+      if (b.features.bbq) badges.push(`<span class="badge badge-info">BBQ</span>`);
+      if (b.features.teak) badges.push(`<span class="badge badge-info">Teak</span>`);
+      if (b.features.ewc) badges.push(`<span class="badge badge-info">E-WC</span>`);
+      if (b.features.bunk) badges.push(`<span class="badge badge-brass">Stockbetten</span>`);
+      if (b.features.outboardIncl) badges.push(`<span class="badge badge-neutral">AB inkl.</span>`);
+      if (b.features.ac) badges.push(`<span class="badge badge-neutral">Klima</span>`);
+      if (b.features.heating) badges.push(`<span class="badge badge-neutral">Heizung</span>`);
+      if (b.features.solar) badges.push(`<span class="badge badge-neutral">Solar</span>`);
+      if (b.features.inverter) badges.push(`<span class="badge badge-neutral">Inverter</span>`);
+      if (b.features.generator) badges.push(`<span class="badge badge-neutral">Generator</span>`);
+      if (b.features.bowThruster) badges.push(`<span class="badge badge-neutral">Bugstrahlruder</span>`);
+      if (b.features.wifi) badges.push(`<span class="badge badge-neutral">WLAN</span>`);
+      if (b.features.ewinches) badges.push(`<span class="badge badge-neutral">E-Winschen</span>`);
+      if (b.features.sup) badges.push(`<span class="badge badge-neutral">SUP</span>`);
+      if (b.features.directDiscount) badges.push(`<span class="badge badge-brass">–5 % Direktbucher möglich</span>`);
+      return badges.join('');
+    }
+
+    function renderLinkButtons(b, compact = false) {
+      if (b.hasUrl) {
+        return `
+          <a href="${escapeHtml(b.url)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">${compact ? 'Link ↗' : 'Link ↗'}</a>
+          <button type="button" class="btn btn-sm copy-btn" data-copy-url="${escapeHtml(b.url)}" title="Direktlink kopieren (ideal für NauSYS)">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            <span>${compact ? 'URL' : 'URL kopieren'}</span>
+          </button>
+        `;
+      }
+      if (b.link) {
+        return `<span class="badge badge-neutral" title="${escapeHtml(b.link)}">📄 PDF-Anhang</span>`;
+      }
+      return '';
+    }
+
+    function renderBoatCard(b) {
+      const costs = calcBoatCosts(b);
+      const isCompared = state.compareIds.includes(b.id);
+      const imgSrc = b.coverImage || FALLBACK_SVG_URI;
+
+      let statusBadge = '';
+      if (b.isTopFavorite) statusBadge = `<span class="media-pill fav">★ Top-Favorit</span>`;
+      else if (b.isValuePick) statusBadge = `<span class="media-pill opt">★ Top Preis-Leistung</span>`;
+      else if (b.isTopAlt) statusBadge = `<span class="media-pill opt">★ Top-Alt.</span>`;
+      else if (b.isOwnOption) statusBadge = `<span class="media-pill opt">Option aktiv</span>`;
+      else if (b.isForeignOption) statusBadge = `<span class="media-pill foreign">Fremd-Option</span>`;
+
+      const photoCount = b.galleryImages.length;
+
+      return `
+        <article class="yacht-card ${(b.isTopFavorite || b.isValuePick) ? 'is-favorite' : ''} ${isCompared ? 'is-compared' : ''}" id="card-${b.id}">
+          <div class="card-media" data-open-detail="${b.id}" role="button" tabindex="0" aria-label="Details und Fotos für ${escapeHtml(b.boatRaw)} öffnen">
+            <img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(b.model)} ${escapeHtml(b.yachtName)}" loading="lazy" onerror="handleImageError(this)" />
+            <div class="media-badges-tl">
+              ${b.year ? `<span class="media-pill year nums">${b.year}</span>` : ''}
+              ${statusBadge}
+            </div>
+            ${photoCount > 1 ? `<span class="media-count-tr nums">📷 ${photoCount}</span>` : ''}
+          </div>
+
+          <div class="card-body">
+            <div class="card-title-block" data-open-detail="${b.id}">
+              <div class="card-agency">${escapeHtml(b.agency)}</div>
+              <h4 class="card-title">
+                ${escapeHtml(b.model)}${b.yachtName ? `<span class="yacht-dot">·</span><span class="yacht-name">${escapeHtml(b.yachtName)}</span>` : ''}
+              </h4>
+            </div>
+
+            <div class="card-specs-line">
+              <div class="card-spec-row">
+                <span class="card-marina" title="${escapeHtml(b.marina)}">📍 ${escapeHtml(b.marina || '–')}</span>
+                ${b.driveTime ? `<span class="card-drive nums">${b.driveMinutes ? '🚗 ' + escapeHtml(b.driveTime) + ' h' : '✈️ ' + escapeHtml(b.driveTime)}</span>` : ''}
+              </div>
+              <div class="card-cabins">🛏️ ${escapeHtml(b.cabins || '–')}</div>
+            </div>
+
+            <div class="criteria-summary">${renderCardSummaryBadges(b)}</div>
+
+            <div class="card-price-strip nums">
+              ${costs.perPerson !== null ? `
+                <div class="price-main">
+                  <span class="price-pp-val">${fmtEur(costs.perPerson)}</span>
+                  <span class="price-pp-unit">p.P.</span>
+                </div>
+                <div class="price-total-sub">Gesamt ${fmtEur(costs.total)}</div>
+              ` : `
+                <span class="price-open-tag">Preis im Link prüfen</span>
+                ${b.obligExtras > 0 ? `<div class="price-total-sub">Extras ${fmtEur(b.obligExtras)}</div>` : ''}
+              `}
+            </div>
+
+            <div class="card-actions">
+              <div class="action-buttons">
+                <button type="button" class="btn btn-ocean btn-sm" data-open-detail="${b.id}">Details</button>
+                ${renderLinkButtons(b, true)}
+              </div>
+              <label class="compare-check">
+                <input type="checkbox" data-compare-id="${b.id}" ${isCompared ? 'checked' : ''} />
+                <span>Vergl.</span>
+              </label>
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
+    function renderMainList() {
+      const container = document.getElementById('boatsContainer');
+      const summary = document.getElementById('resultsSummary');
+
+      if (state.regionFilter === 'inquiries') {
+        summary.innerHTML = `<strong>${state.inquiries.length}</strong> noch offene Anfragen`;
+        container.innerHTML = '';
+        return;
+      }
+
+      const filtered = getFilteredBoats();
+      const pricedCount = filtered.filter((b) => !b.isPriceOpen).length;
+      summary.innerHTML =
+        `Zeige <strong>${filtered.length}</strong> von ${state.boats.length} Yachten ` +
+        `(${pricedCount} mit Preis · <strong>${state.crew} Pers.</strong>)`;
+
+      if (!filtered.length) {
+        container.innerHTML = `
+          <div class="empty-state">
+            <h3>Keine Yacht entspricht den aktuellen Filtern</h3>
+            <p style="margin:0 0 14px; font-size:0.88rem;">Deaktiviere einzelne Kriterien oder erweitere das Revier.</p>
+            <button type="button" class="btn btn-primary btn-sm" id="emptyResetBtn">Alle Filter zurücksetzen</button>
+          </div>
+        `;
+        const btn = document.getElementById('emptyResetBtn');
+        if (btn) btn.addEventListener('click', resetAllFilters);
+        return;
+      }
+
+      const groupByRegion = state.sort === 'sheet';
+
+      if (state.view === 'cards') {
+        if (groupByRegion) {
+          const groups = new Map();
+          for (const b of filtered) {
+            if (!groups.has(b.region.key)) groups.set(b.region.key, { region: b.region, items: [] });
+            groups.get(b.region.key).items.push(b);
+          }
+          container.innerHTML = [...groups.values()].map((g) => `
+            <section class="region-group">
+              <div class="region-heading">
+                <h3>
+                  <span>${escapeHtml(g.region.fullTitle)}</span>
+                  ${g.region.preferred ? '<span class="preferred-badge">Hauptrevier</span>' : ''}
+                </h3>
+                <span style="font-size:0.79rem; color:var(--ink-muted); font-weight:600;">${g.items.length} ${g.items.length === 1 ? 'Yacht' : 'Yachten'}</span>
+              </div>
+              <div class="cards-grid">
+                ${g.items.map(renderBoatCard).join('')}
+              </div>
+            </section>
+          `).join('');
+        } else {
+          container.innerHTML = `<div class="cards-grid">${filtered.map(renderBoatCard).join('')}</div>`;
+        }
+      } else {
+        let lastRegion = null;
+        const rowsHtml = filtered.map((b) => {
+          const costs = calcBoatCosts(b);
+          const isCompared = state.compareIds.includes(b.id);
+          const imgSrc = b.coverImage || FALLBACK_SVG_URI;
+          let divider = '';
+          if (groupByRegion && b.region.key !== lastRegion) {
+            lastRegion = b.region.key;
+            divider = `<tr class="region-divider-row"><td colspan="9">${escapeHtml(b.region.fullTitle)}</td></tr>`;
+          }
+          return `${divider}
+            <tr class="${b.isTopFavorite ? 'is-favorite' : ''}" id="card-${b.id}">
+              <td style="width:36px; text-align:center;">
+                <input type="checkbox" data-compare-id="${b.id}" ${isCompared ? 'checked' : ''} aria-label="${escapeHtml(b.boatRaw)} vergleichen" style="accent-color:var(--ocean); cursor:pointer;" />
+              </td>
+              <td style="width:86px;">
+                <img class="table-thumb" src="${escapeHtml(imgSrc)}" alt="${escapeHtml(b.model)}" loading="lazy" data-open-detail="${b.id}" onerror="handleImageError(this)" />
+              </td>
+              <td>
+                <div style="font-weight:800; color:var(--navy); cursor:pointer;" data-open-detail="${b.id}">
+                  ${escapeHtml(b.model)} ${b.yachtName ? `<span style="color:var(--ocean); font-weight:700;">· ${escapeHtml(b.yachtName)}</span>` : ''}
+                </div>
+                <div style="font-size:0.74rem; color:var(--ink-muted); margin-top:2px;">${escapeHtml(b.agency)}</div>
+              </td>
+              <td class="nums" style="white-space:nowrap;">
+                ${costs.perPerson !== null ? `
+                  <div style="font-size:0.98rem; font-weight:800; color:var(--navy);">${fmtEur(costs.perPerson)}</div>
+                  <div style="font-size:0.73rem; color:var(--ink-secondary);">Ges. ${fmtEur(costs.total)}</div>
+                ` : `
+                  <span class="price-open-tag" style="font-size:0.72rem;">Preis offen</span>
+                `}
+              </td>
+              <td>
+                <div style="font-weight:600;">${escapeHtml(b.marina)}</div>
+                <div class="nums" style="font-size:0.75rem; color:var(--ink-muted); margin-top:2px;">${b.driveMinutes ? '🚗 ' + escapeHtml(b.driveTime) + ' h' : escapeHtml(b.driveTime || '–')}</div>
+              </td>
+              <td class="nums" style="font-weight:700;">${b.year || '–'}</td>
+              <td style="font-size:0.78rem;">${escapeHtml(b.cabins || '–')}</td>
+              <td>
+                <div class="criteria-summary">${renderCardSummaryBadges(b)}</div>
+              </td>
+              <td style="white-space:nowrap;">
+                <div style="display:flex; gap:5px; align-items:center;">
+                  <button type="button" class="btn btn-ocean btn-sm" data-open-detail="${b.id}">Details</button>
+                  ${renderLinkButtons(b, true)}
+                </div>
+              </td>
+            </tr>
+          `;
+        }).join('');
+
+        container.innerHTML = `
+          <div class="table-wrap">
+            <table class="yacht-table">
+              <thead>
+                <tr>
+                  <th>Vgl.</th>
+                  <th>Foto</th>
+                  <th>Yacht &amp; Agentur</th>
+                  <th>Preis p.P. (${state.crew} P.)</th>
+                  <th>Marina &amp; KLU</th>
+                  <th>Bj.</th>
+                  <th>Kabinen</th>
+                  <th>Kriterien</th>
+                  <th>Aktionen</th>
+                </tr>
+              </thead>
+              <tbody>${rowsHtml}</tbody>
+            </table>
+          </div>
+        `;
+      }
+    }
+
+    function renderInquiries() {
+      const container = document.getElementById('inquiriesContainer');
+      const show = state.inquiries.length > 0 && (state.regionFilter === 'all' || state.regionFilter === 'inquiries');
+      if (!show) {
+        container.innerHTML = '';
+        return;
+      }
+      container.innerHTML = `
+        <section class="inquiries-box" aria-label="Noch offene Anfragen">
+          <h3>Noch offene Anfragen (${state.inquiries.length})</h3>
+          <div class="inquiries-list">
+            ${state.inquiries.map((inq) => `
+              <div class="inquiry-item">
+                <strong>${escapeHtml(inq.agency)}</strong>
+                <span>📍 ${escapeHtml(inq.marina)}</span>
+                <span style="color:var(--warn-text); font-weight:600;">⏳ ${escapeHtml(inq.status)}</span>
+                ${inq.comment ? `<span>${escapeHtml(inq.comment)}</span>` : ''}
+              </div>
+            `).join('')}
+          </div>
+        </section>
+      `;
+    }
+
+    /* =========================================================================
+       DETAILS MODAL (GALLERY + FULL COST BREAKDOWN + NOTES)
+       ========================================================================= */
+    function openDetailModal(boatId, galleryIdx = 0) {
+      const b = state.boats.find((x) => x.id === boatId);
+      if (!b) return;
+      state.activeDetailId = boatId;
+      const images = b.galleryImages.length ? b.galleryImages : [FALLBACK_SVG_URI];
+      state.activeGalleryIndex = Math.max(0, Math.min(galleryIdx, images.length - 1));
+
+      document.getElementById('detailModalSub').textContent = `${b.agency} · ${b.region.label}`;
+      document.getElementById('detailModalTitle').textContent =
+        b.yachtName ? `${b.model} · „${b.yachtName}“` : b.model;
+
+      const costs = calcBoatCosts(b);
+      const taxSum = state.crew * state.fixCosts.taxPerPerson;
+      const isCompared = state.compareIds.includes(b.id);
+      const activeUrl = images[state.activeGalleryIndex];
+
+      // Extract deposit note if mentioned in comment
+      const depMatch = b.comment.match(/Kaution[^.;)]+/i);
+      const depositHint = depMatch ? depMatch[0] : (b.localDeposit > 0 ? fmtEur(b.localDeposit) : '0,00 € lokal kalkuliert (Yacht-Pool in Fixkosten)');
+
+      document.getElementById('detailModalBody').innerHTML = `
+        <div class="detail-layout">
+          <div>
+            <div class="gallery-main">
+              <img id="detailMainImg" src="${escapeHtml(activeUrl)}" alt="${escapeHtml(b.model)}" onerror="handleImageError(this)" />
+              ${images.length > 1 ? `
+                <button type="button" class="gallery-nav prev" id="galleryPrev" aria-label="Vorheriges Foto">‹</button>
+                <button type="button" class="gallery-nav next" id="galleryNext" aria-label="Nächstes Foto">›</button>
+                <span class="gallery-counter nums" id="galleryCounter">${state.activeGalleryIndex + 1} / ${images.length}</span>
+              ` : ''}
+            </div>
+            ${images.length > 1 ? `
+              <div class="gallery-thumbs" id="galleryThumbs">
+                ${images.map((url, idx) => `
+                  <button type="button" class="gallery-thumb ${idx === state.activeGalleryIndex ? 'active' : ''}" data-gallery-idx="${idx}" aria-label="Foto ${idx + 1}">
+                    <img src="${escapeHtml(url)}" alt="Vorschau ${idx + 1}" loading="lazy" onerror="handleImageError(this)" />
+                  </button>
+                `).join('')}
+              </div>
+            ` : ''}
+
+            <div class="detail-box" style="margin-top:14px;">
+              <div class="detail-box-label">Kriterien &amp; Ausstattung</div>
+              <div class="criteria-summary">${renderFullCriteriaBadges(b)}</div>
+              ${b.sails ? `<div style="margin-top:8px; padding-top:8px; border-top:1px solid #eef2f5;"><strong>Segel:</strong> ${escapeHtml(b.sails)}</div>` : ''}
+            </div>
+          </div>
+
+          <div class="detail-panel">
+            <div class="detail-price-card nums">
+              <div class="detail-price-top">
+                ${costs.perPerson !== null ? `
+                  <div>
+                    <span class="detail-pp">${fmtEur(costs.perPerson)}</span>
+                    <span style="font-size:0.85rem; color:var(--ink-muted); font-weight:600;"> / Person (${state.crew} Pers.)</span>
+                  </div>
+                  <div style="text-align:right; font-size:0.86rem; font-weight:700; color:var(--ink-secondary);">
+                    Gesamt: ${fmtEur(costs.total)}
+                  </div>
+                ` : `
+                  <span class="price-open-tag">Mietpreis im Angebotslink prüfen</span>
+                `}
+              </div>
+
+              <table class="cost-table">
+                <tr><td>Bootsmiete (1 Woche)</td><td>${b.charterPrice !== null ? fmtEur(b.charterPrice) : 'offen'}</td></tr>
+                <tr><td>Oblig. Extras / Transit Log</td><td>${fmtEur(b.obligExtras)}</td></tr>
+                <tr><td>Tourismussteuer (${state.crew} × ${fmtEur(state.fixCosts.taxPerPerson)})</td><td>${fmtEur(taxSum)}</td></tr>
+                <tr><td>Navionics + Yacht-Pool Versicherungen</td><td>${fmtEur(state.fixCosts.navionics + state.fixCosts.insurance)}</td></tr>
+                <tr><td>Lokale Kaution (angesetzt)</td><td>${fmtEur(b.localDeposit)}</td></tr>
+                ${costs.total !== null ? `<tr class="total-row"><td>Gesamtsumme Crew (${state.crew} Pers.)</td><td>${fmtEur(costs.total)}</td></tr>` : ''}
+              </table>
+            </div>
+
+            <div class="detail-box">
+              <div class="detail-kv-grid">
+                <div>
+                  <div class="detail-box-label">Marina &amp; Anreise</div>
+                  <div style="font-weight:700; color:var(--navy);">${escapeHtml(b.marina || '–')}</div>
+                  <div class="nums" style="font-size:0.79rem;">${b.driveMinutes ? '🚗 ' + escapeHtml(b.driveTime) + ' h ab KLU' : escapeHtml(b.driveTime || '–')}</div>
+                </div>
+                <div>
+                  <div class="detail-box-label">Baujahr &amp; Kabinen</div>
+                  <div style="font-weight:700; color:var(--navy);" class="nums">Baujahr ${b.year || '–'}</div>
+                  <div style="font-size:0.79rem;">${escapeHtml(b.cabins || '–')}</div>
+                </div>
+              </div>
+            </div>
+
+            ${b.status ? `
+              <div class="detail-box" style="${b.isOwnOption ? 'background:var(--brass-soft); border-color:var(--brass-border); color:#744615;' : ''}">
+                <div class="detail-box-label">Status / Option</div>
+                <strong>${escapeHtml(b.status)}</strong>
+              </div>
+            ` : ''}
+
+            ${b.comment ? `
+              <div class="detail-box">
+                <div class="detail-box-label">Kommentar &amp; Details</div>
+                <div>${escapeHtml(b.comment)}</div>
+              </div>
+            ` : ''}
+
+            <div class="detail-box">
+              <div class="detail-box-label">Kaution-Hinweis</div>
+              <div>${escapeHtml(depositHint)}</div>
+            </div>
+
+            <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; padding-top:4px;">
+              <div class="action-buttons">
+                ${renderLinkButtons(b, false)}
+              </div>
+              <label class="compare-check">
+                <input type="checkbox" data-compare-id="${b.id}" ${isCompared ? 'checked' : ''} />
+                <span>In Direktvergleich</span>
+              </label>
+            </div>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('detailModal').classList.add('open');
+    }
+
+    function setGalleryIndex(newIdx) {
+      const b = state.boats.find((x) => x.id === state.activeDetailId);
+      if (!b || !b.galleryImages.length) return;
+      const len = b.galleryImages.length;
+      state.activeGalleryIndex = ((newIdx % len) + len) % len;
+      const img = document.getElementById('detailMainImg');
+      if (img) {
+        delete img.dataset.fallbackApplied;
+        img.src = b.galleryImages[state.activeGalleryIndex];
+      }
+      const counter = document.getElementById('galleryCounter');
+      if (counter) counter.textContent = `${state.activeGalleryIndex + 1} / ${len}`;
+      document.querySelectorAll('#galleryThumbs .gallery-thumb').forEach((el) => {
+        el.classList.toggle('active', Number(el.dataset.galleryIdx) === state.activeGalleryIndex);
+      });
+    }
+
+    /* =========================================================================
+       COMPARE TRAY & MODAL
+       ========================================================================= */
+    function renderCompareTray() {
+      const tray = document.getElementById('compareTray');
+      const itemsEl = document.getElementById('compareTrayItems');
+      const openBtn = document.getElementById('openCompareBtn');
+      const hdrCount = document.getElementById('headerCompareCount');
+      if (hdrCount) hdrCount.textContent = `(${state.compareIds.length})`;
+
+      if (state.compareIds.length === 0) {
+        tray.classList.remove('visible');
+        return;
+      }
+      tray.classList.add('visible');
+      const selected = state.compareIds.map((id) => state.boats.find((b) => b.id === id)).filter(Boolean);
+      itemsEl.innerHTML = selected.map((b) => `
+        <span class="tray-pill">
+          <span>${escapeHtml(b.yachtName || b.model)}</span>
+          <button type="button" data-remove-compare="${b.id}" aria-label="Entfernen">×</button>
+        </span>
+      `).join('');
+      openBtn.textContent = `Vergleichen (${selected.length})`;
+      openBtn.disabled = selected.length < 2;
+      openBtn.style.opacity = selected.length < 2 ? '0.6' : '1';
+    }
+
+    function fmtTriState(val) {
+      if (val === true) return `<span class="badge badge-ok">✓ Ja</span>`;
+      if (val === false) return `<span class="badge badge-bad">✕ Nein</span>`;
+      return `<span class="badge badge-warn">? Prüfen</span>`;
+    }
+
+    function openCompareModal() {
+      const selected = state.compareIds.map((id) => state.boats.find((b) => b.id === id)).filter(Boolean);
+      if (selected.length < 2) {
+        showToast('Bitte mindestens 2 Yachten zum Vergleichen auswählen.');
+        return;
+      }
+
+      const rows = [
+        {
+          label: 'Yacht & Foto',
+          render: (b) => `
+            <img class="compare-photo" src="${escapeHtml(b.coverImage || FALLBACK_SVG_URI)}" alt="${escapeHtml(b.model)}" onerror="handleImageError(this)" />
+            <strong style="font-size:0.95rem; color:var(--navy);">${escapeHtml(b.model)}</strong><br>
+            <span style="color:var(--ocean); font-weight:700;">${escapeHtml(b.yachtName || '')}</span><br>
+            <span style="font-size:0.75rem; color:var(--ink-muted);">${escapeHtml(b.agency)}</span>
+          `
+        },
+        {
+          label: `Preis p. P. (${state.crew} P.)`,
+          render: (b) => {
+            const c = calcBoatCosts(b);
+            return c.perPerson !== null
+              ? `<strong class="nums" style="font-size:1.12rem; color:var(--navy);">${fmtEur(c.perPerson)}</strong><br><span class="nums" style="font-size:0.78rem; color:var(--ink-secondary);">Gesamt: ${fmtEur(c.total)}</span>`
+              : `<span class="price-open-tag">Preis offen</span>`;
+          }
+        },
+        {
+          label: 'Miete + Extras',
+          render: (b) => `<span class="nums">${b.charterPrice !== null ? fmtEur(b.charterPrice) : 'offen'} + ${fmtEur(b.obligExtras)}</span>`
+        },
+        {
+          label: 'Marina & Anreise',
+          render: (b) => `${escapeHtml(b.marina)}<br><span class="nums" style="color:var(--ink-muted);">${b.driveMinutes ? '🚗 ' + escapeHtml(b.driveTime) + ' h ab KLU' : escapeHtml(b.driveTime || '–')}</span>`
+        },
+        {
+          label: 'Baujahr / Länge / WC',
+          render: (b) => `<strong class="nums">${b.year || '–'}</strong> · ${escapeHtml(b.attributes.length || '–')} · ${escapeHtml(b.attributes.wc || '–')}`
+        },
+        {
+          label: 'Kabinen / Betten',
+          render: (b) => `${escapeHtml(b.cabins || '–')} ${b.features.bunk ? '<span class="badge badge-brass" style="margin-left:4px;">Stockbetten</span>' : ''}`
+        },
+        {
+          label: 'BBQ · Teak · E-WC',
+          render: (b) => `<div style="display:flex; flex-wrap:wrap; gap:4px;"><span>BBQ: ${fmtTriState(b.features.bbqState)}</span><span>Teak: ${fmtTriState(b.features.teakState)}</span><span>E-WC: ${fmtTriState(b.features.ewcState)}</span></div>`
+        },
+        {
+          label: 'Kaution (lokal)',
+          render: (b) => `<span class="nums">${escapeHtml(b.attributes.deposit || 'lt. Link')}</span>`
+        },
+        {
+          label: 'Kriterien & Extras',
+          render: (b) => `<div class="criteria-summary">${renderFullCriteriaBadges(b)}</div>`
+        },
+        {
+          label: 'Segel',
+          render: (b) => escapeHtml(b.sails || '–')
+        },
+        {
+          label: 'Status / Option',
+          render: (b) => `<strong>${escapeHtml(b.status || '–')}</strong>`
+        },
+        {
+          label: 'Kommentar',
+          render: (b) => `<span style="font-size:0.79rem;">${escapeHtml(b.comment || '–')}</span>`
+        },
+        {
+          label: 'Link',
+          render: (b) => `<div class="action-buttons">${renderLinkButtons(b, true)}</div>`
+        }
+      ];
+
+      document.getElementById('compareModalTitle').textContent =
+        `Direktvergleich (${selected.length} Yachten · ${state.crew} Personen)`;
+      document.getElementById('compareModalBody').innerHTML = `
+        <div style="overflow-x:auto;">
+          <table class="compare-matrix">
+            <tbody>
+              ${rows.map((r) => `
+                <tr>
+                  <th>${r.label}</th>
+                  ${selected.map((b) => `<td>${r.render(b)}</td>`).join('')}
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+      `;
+      document.getElementById('compareModal').classList.add('open');
+    }
+
+    /* =========================================================================
+       CLIPBOARD (NAUSYS-SAFE) & TOAST
+       ========================================================================= */
+    async function copyToClipboard(text, btnEl) {
+      let ok = false;
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(text);
+          ok = true;
+        }
+      } catch (_) {}
+
+      if (!ok) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        try {
+          ok = document.execCommand('copy');
+        } catch (_) {}
+        document.body.removeChild(ta);
+      }
+
+      if (ok) {
+        showToast('URL in die Zwischenablage kopiert ✓');
+        if (btnEl) {
+          const span = btnEl.querySelector('span');
+          const prev = span ? span.textContent : '';
+          btnEl.classList.add('copied');
+          if (span) span.textContent = 'Kopiert ✓';
+          setTimeout(() => {
+            btnEl.classList.remove('copied');
+            if (span) span.textContent = prev;
+          }, 1600);
+        }
+      } else {
+        window.prompt('URL manuell kopieren:', text);
+      }
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
+    }
+
+    function resetAllFilters() {
+      state.regionFilter = 'all';
+      state.search = '';
+      document.getElementById('searchInput').value = '';
+      Object.keys(state.filters).forEach((k) => { state.filters[k] = false; });
+      renderAll();
+    }
+
+    function openSettingsModal() {
+      document.getElementById('cfgSheetId').value = state.config.sheetId;
+      document.getElementById('cfgSheetName').value = state.config.sheetName;
+      document.getElementById('cfgPublishedCsv').value = state.config.publishedCsvUrl || '';
+      document.getElementById('settingsModal').classList.add('open');
+    }
+
+    /* =========================================================================
+       EVENT LISTENERS
+       ========================================================================= */
+    function bindEvents() {
+      document.getElementById('crewMinus').addEventListener('click', () => {
+        if (state.crew > 4) { state.crew--; renderAll(); }
+      });
+      document.getElementById('crewPlus').addEventListener('click', () => {
+        if (state.crew < 12) { state.crew++; renderAll(); }
+      });
+      document.querySelectorAll('.crew-btn[data-crew]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.crew = Number(btn.dataset.crew);
+          renderAll();
+        });
+      });
+
+      document.getElementById('fixcostToggle').addEventListener('click', (e) => {
+        const drawer = document.getElementById('fixcostDrawer');
+        const open = drawer.classList.toggle('open');
+        e.currentTarget.setAttribute('aria-expanded', String(open));
+      });
+
+      ['fixTaxInput', 'fixNavionicsInput', 'fixInsuranceInput'].forEach((id) => {
+        document.getElementById(id).addEventListener('input', () => {
+          state.fixEditedManually = true;
+          state.fixCosts.taxPerPerson = Math.max(0, Number(document.getElementById('fixTaxInput').value) || 0);
+          state.fixCosts.navionics = Math.max(0, Number(document.getElementById('fixNavionicsInput').value) || 0);
+          state.fixCosts.insurance = Math.max(0, Number(document.getElementById('fixInsuranceInput').value) || 0);
+          renderAll();
+        });
+      });
+
+      document.getElementById('fixResetBtn').addEventListener('click', () => {
+        state.fixEditedManually = false;
+        state.fixCosts = {
+          taxPerPerson: state.sheetFixDefaults.taxPerPerson,
+          navionics: state.sheetFixDefaults.navionics,
+          insurance: state.sheetFixDefaults.insurance
+        };
+        syncFixInputs();
+        renderAll();
+        showToast('Fixkosten auf Sheet-Werte zurückgesetzt');
+      });
+
+      document.getElementById('searchInput').addEventListener('input', (e) => {
+        state.search = e.target.value;
+        renderFilterChips();
+        renderMainList();
+      });
+
+      document.getElementById('sortSelect').addEventListener('change', (e) => {
+        state.sort = e.target.value;
+        renderMainList();
+      });
+
+      document.querySelectorAll('.view-btn[data-view]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.view = btn.dataset.view;
+          renderFilterChips();
+          renderMainList();
+        });
+      });
+
+      document.querySelectorAll('.filter-chip[data-filter]').forEach((chip) => {
+        chip.addEventListener('click', () => {
+          const k = chip.dataset.filter;
+          state.filters[k] = !state.filters[k];
+          if (state.regionFilter === 'inquiries') state.regionFilter = 'all';
+          renderAll();
+        });
+      });
+
+      document.getElementById('moreFiltersBtn').addEventListener('click', (e) => {
+        e.stopPropagation();
+        const pop = document.getElementById('moreFiltersPopover');
+        const open = pop.classList.toggle('open');
+        e.currentTarget.setAttribute('aria-expanded', String(open));
+      });
+
+      document.getElementById('resetFiltersBtn').addEventListener('click', resetAllFilters);
+
+      document.getElementById('regionTabs').addEventListener('click', (e) => {
+        const btn = e.target.closest('.region-pill[data-region]');
+        if (!btn) return;
+        state.regionFilter = btn.dataset.region;
+        renderAll();
+      });
+
+      // Delegated clicks for Detail modal, Gallery, Copy URL, Compare, Modals
+      document.addEventListener('click', (e) => {
+        const pop = document.getElementById('moreFiltersPopover');
+        if (pop.classList.contains('open') && !e.target.closest('.more-filters-wrap')) {
+          pop.classList.remove('open');
+          document.getElementById('moreFiltersBtn').setAttribute('aria-expanded', 'false');
+        }
+
+        const copyBtn = e.target.closest('[data-copy-url]');
+        if (copyBtn) {
+          e.stopPropagation();
+          copyToClipboard(copyBtn.dataset.copyUrl, copyBtn);
+          return;
+        }
+
+        const openDetail = e.target.closest('[data-open-detail]');
+        if (openDetail) {
+          openDetailModal(openDetail.dataset.openDetail);
+          return;
+        }
+
+        const thumbBtn = e.target.closest('[data-gallery-idx]');
+        if (thumbBtn) {
+          setGalleryIndex(Number(thumbBtn.dataset.galleryIdx));
+          return;
+        }
+
+        if (e.target.closest('#galleryPrev')) {
+          setGalleryIndex(state.activeGalleryIndex - 1);
+          return;
+        }
+
+        if (e.target.closest('#galleryNext')) {
+          setGalleryIndex(state.activeGalleryIndex + 1);
+          return;
+        }
+
+        const removeCmp = e.target.closest('[data-remove-compare]');
+        if (removeCmp) {
+          state.compareIds = state.compareIds.filter((id) => id !== removeCmp.dataset.removeCompare);
+          renderAll();
+          return;
+        }
+
+        const closeModalBtn = e.target.closest('[data-close-modal]');
+        if (closeModalBtn) {
+          document.getElementById(closeModalBtn.dataset.closeModal).classList.remove('open');
+          return;
+        }
+
+        if (e.target.classList.contains('modal-backdrop')) {
+          e.target.classList.remove('open');
+        }
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          document.querySelectorAll('.modal-backdrop.open').forEach((m) => m.classList.remove('open'));
+          document.getElementById('moreFiltersPopover').classList.remove('open');
+        } else if (document.getElementById('detailModal').classList.contains('open')) {
+          if (e.key === 'ArrowLeft') setGalleryIndex(state.activeGalleryIndex - 1);
+          if (e.key === 'ArrowRight') setGalleryIndex(state.activeGalleryIndex + 1);
+        } else if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('.card-media[data-open-detail]')) {
+          e.preventDefault();
+          openDetailModal(e.target.dataset.openDetail);
+        }
+      });
+
+      document.addEventListener('change', (e) => {
+        const cb = e.target.closest('input[data-compare-id]');
+        if (!cb) return;
+        const id = cb.dataset.compareId;
+        if (cb.checked) {
+          if (state.compareIds.length >= 4) {
+            cb.checked = false;
+            showToast('Maximal 4 Yachten gleichzeitig im Direktvergleich');
+            return;
+          }
+          if (!state.compareIds.includes(id)) state.compareIds.push(id);
+        } else {
+          state.compareIds = state.compareIds.filter((x) => x !== id);
+        }
+        renderMainList();
+        renderCompareTray();
+      });
+
+      document.getElementById('openCompareBtn').addEventListener('click', openCompareModal);
+      document.getElementById('headerCompareBtn').addEventListener('click', () => {
+        if (state.compareIds.length < 2) {
+          const favs = state.boats
+            .filter((b) => b.isTopFavorite || b.isValuePick || b.isOwnOption)
+            .slice(0, 4)
+            .map((b) => b.id);
+          if (favs.length >= 2) {
+            state.compareIds = favs;
+            renderAll();
+            showToast('Top-Favoriten für den Vergleich ausgewählt');
+          }
+        }
+        openCompareModal();
+      });
+      document.getElementById('clearCompareBtn').addEventListener('click', () => {
+        state.compareIds = [];
+        renderAll();
+      });
+
+      document.getElementById('reloadBtn').addEventListener('click', () => loadSheetData({ isManualReload: true }));
+      document.getElementById('syncPill').addEventListener('click', openSettingsModal);
+      document.getElementById('settingsBtn').addEventListener('click', openSettingsModal);
+      document.getElementById('bannerSettingsBtn').addEventListener('click', openSettingsModal);
+
+      document.getElementById('cfgSaveBtn').addEventListener('click', () => {
+        const sheetId = document.getElementById('cfgSheetId').value.trim() || DEFAULT_CONFIG.sheetId;
+        const sheetName = document.getElementById('cfgSheetName').value.trim() || DEFAULT_CONFIG.sheetName;
+        const publishedCsvUrl = document.getElementById('cfgPublishedCsv').value.trim();
+        state.config = { ...state.config, sheetId, sheetName, publishedCsvUrl };
+        try { localStorage.setItem(STORAGE_KEY_CFG, JSON.stringify(state.config)); } catch (_) {}
+        document.getElementById('settingsModal').classList.remove('open');
+        loadSheetData({ isManualReload: true });
+      });
+
+      document.getElementById('cfgResetBtn').addEventListener('click', () => {
+        state.config = { ...DEFAULT_CONFIG };
+        try { localStorage.removeItem(STORAGE_KEY_CFG); } catch (_) {}
+        document.getElementById('cfgSheetId').value = state.config.sheetId;
+        document.getElementById('cfgSheetName').value = state.config.sheetName;
+        document.getElementById('cfgPublishedCsv').value = '';
+        showToast('Standard-Quelle wiederhergestellt');
+      });
+    }
+
+    /* =========================================================================
+       INIT
+       ========================================================================= */
+    bindEvents();
+    applyParsedData(parseSheetRows(parseCsvToRows(FALLBACK_CSV)), 'loading');
+    loadSheetData();
+  </script>
+</body>
+</html>
