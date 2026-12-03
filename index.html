@@ -3576,15 +3576,16 @@ const VERIFIED_FACTS = {"Oceanis 51.1 | OceanChill":{"source":"nausys","url":"ht
     }
 
     function getShortlistCandidates() {
-      const excludedNames = new Set(['barmaley', 'elsa', 'anna', 'bella', 'ela', 'inmeda', 'bambi', 'luna']);
+      const excludedNames = new Set(['barmaley', 'elsa', 'ela', 'inmeda', 'bambi', 'luna']);
       const preferredOrder = [
-        { name: 'Princess Laura', note: 'Punat (3:15) · 3× E-WC · BBQ' },
-        { name: 'Vela', note: 'Biograd · Pitter · SW-Fock', isCompromise: true },
-        { name: 'Frizzante', note: 'Trogir · Stockbett · SW-Fock', isCompromise: true },
-        { name: 'Rib Eye', note: 'Šibenik · BBQ · SW-Fock', isCompromise: true },
-        { name: 'Tulipa', note: 'Zadar · 2026 · Preis angefragt', isCompromise: true },
-        { name: 'Lija', note: 'Elan 50.1 · BBQ' },
-        { name: 'Seaduction', note: '2024 · Stockbett · Option mögl.' }
+        { name: 'Princess Laura', note: 'Punat (3:15) · BBQ · Teak · 3× E-WC' },
+        { name: 'Bella', note: 'Biograd · YP Direkt · BBQ · 3× Stockb.' },
+        { name: 'Anna', note: 'Sukošan · 6 Kab. · Teak · E-WC · AB' },
+        { name: 'Lija', note: 'Biograd · BBQ · Teak · AB inkl.' },
+        { name: 'Seaduction', note: 'Trogir · 2024 · Stockb. · E-WC' },
+        { name: 'WabiSabi', note: 'Biograd · 2027 · YP Direkt · 4 Kab.', isCompromise: true },
+        { name: 'Jumilia', note: 'Biograd · 2027 · YP Direkt · 4 Kab.', isCompromise: true },
+        { name: 'Vela', note: 'Biograd · Pitter YP · SW-Fock', isCompromise: true }
       ];
 
       const picked = [];
@@ -3598,7 +3599,7 @@ const VERIFIED_FACTS = {"Oceanis 51.1 | OceanChill":{"source":"nausys","url":"ht
         }
       }
 
-      if (picked.length < 7) {
+      if (picked.length < 8) {
         const extraDalmatia = state.boats.filter((b) =>
           b.region.key === 'dalmatien' &&
           !b.isUnavailable &&
@@ -3609,7 +3610,7 @@ const VERIFIED_FACTS = {"Oceanis 51.1 | OceanChill":{"source":"nausys","url":"ht
           !b.isPriceOpen
         );
         for (const b of extraDalmatia) {
-          if (picked.length >= 7) break;
+          if (picked.length >= 8) break;
           seen.add(b.id);
           picked.push({ boat: b, note: b.marina.split(',')[0], isCompromise: false });
         }
@@ -3621,9 +3622,9 @@ const VERIFIED_FACTS = {"Oceanis 51.1 | OceanChill":{"source":"nausys","url":"ht
     function getHeroCompareBoats() {
       const favs = getHeroFavorites();
       const princessLaura = findBoatByYachtName('Princess Laura');
-      const vela = findBoatByYachtName('Vela');
+      const bella = findBoatByYachtName('Bella');
       const list = [...favs];
-      [princessLaura, vela].forEach((b) => {
+      [princessLaura, bella].forEach((b) => {
         if (b && !b.isRejected && !list.some((x) => x.id === b.id)) list.push(b);
       });
       if (list.length < 4) {
