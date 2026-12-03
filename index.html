@@ -2221,7 +2221,7 @@
 
       <div id="candidatesStripWrap" class="candidates-strip-wrap">
         <div class="candidates-strip-head">
-          <h3>Weitere passende Dalmatien-Kandidaten</h3>
+          <h3>Weitere passende Kandidaten</h3>
           <span style="font-size:0.75rem; color:var(--ink-muted);">Klick auf ein Boot öffnet Fotos &amp; Details</span>
         </div>
         <div id="candidatesRow" class="candidates-row"></div>
@@ -2953,21 +2953,23 @@ const FALLBACK_CSV = "\"Charter-Übersicht Mai 2027 (22.05. – 29.05.2027) – 
       }
 
       let genoa = 'check';
-      if (/selbstwendefock|sw-fock/i.test(sailsStr)) {
+      const sailsClean = sailsStr.replace(/keine\s+(?:selbstwendefock|sw-fock)/gi, '');
+      const hasValidGenoaWord = /rollgenua|standard-?genua|klassische\s+(?:standard-?)?genua/i.test(sailsClean);
+      if (/selbstwendefock|sw-fock/i.test(sailsClean)) {
         if (/genua\s*(kostenlos|inkl)/i.test(combined)) {
           genoa = 'ok';
-        } else if (/meist|oft|prüfen/i.test(sailsStr)) {
+        } else if (/meist|oft|prüfen/i.test(sailsClean)) {
           genoa = 'warn';
         } else {
           genoa = 'fail';
         }
-      } else if (/rollgenua/i.test(sailsStr) && !/prüfen/i.test(sailsStr)) {
+      } else if (hasValidGenoaWord && !/prüfen/i.test(sailsClean)) {
         genoa = 'ok';
-      } else if (/rollgenua/i.test(sailsStr)) {
+      } else if (hasValidGenoaWord) {
         genoa = 'warn';
       }
       if ((genoa === 'check' || genoa === 'warn') && vf && vf.foresail) {
-        if (/rollgenua/i.test(vf.foresail)) {
+        if (/rollgenua|standard-?genua|klassische.*genua/i.test(vf.foresail)) {
           genoa = /hanse/i.test(model) ? 'warn' : 'ok';
         } else if (/selbstwendefock/i.test(vf.foresail)) {
           genoa = 'fail';
@@ -3473,13 +3475,15 @@ const FALLBACK_CSV = "\"Charter-Übersicht Mai 2027 (22.05. – 29.05.2027) – 
     }
 
     function getShortlistCandidates() {
+      const excludedNames = new Set(['barmaley', 'elsa', 'anna', 'bella']);
       const preferredOrder = [
-        { name: 'Barmaley', note: 'Option bis 04.12. · Full Batten', isCompromise: true },
-        { name: 'Elsa', note: 'Option läuft heute ab (02.12.)' },
+        { name: 'Princess Laura', note: 'Punat (3:15) · 3× E-WC · BBQ' },
+        { name: 'Vela', note: 'Biograd · Pitter · SW-Fock', isCompromise: true },
+        { name: 'Frizzante', note: 'Trogir · Stockbett · SW-Fock', isCompromise: true },
+        { name: 'Tulipa', note: 'Zadar · 2026 · Preis angefragt', isCompromise: true },
+        { name: 'Rib Eye', note: 'Šibenik · BBQ · Preis angefragt', isCompromise: true },
         { name: 'Lija', note: 'Elan 50.1 · BBQ' },
-        { name: 'Anna', note: 'Sukošan · 4 WC' },
-        { name: 'Seaduction', note: '2024 · Stockbett · Option mögl.' },
-        { name: 'Bella', note: '3× Stockbett · Preis prüfen' }
+        { name: 'Seaduction', note: '2024 · Stockbett · Option mögl.' }
       ];
 
       const picked = [];
@@ -3495,7 +3499,12 @@ const FALLBACK_CSV = "\"Charter-Übersicht Mai 2027 (22.05. – 29.05.2027) – 
 
       if (picked.length < 7) {
         const extraDalmatia = state.boats.filter((b) =>
-          b.region.key === 'dalmatien' && !b.isUnavailable && !seen.has(b.id) && b.mustHavesOk && !b.isPriceOpen
+          b.region.key === 'dalmatien' &&
+          !b.isUnavailable &&
+          !seen.has(b.id) &&
+          !excludedNames.has((b.yachtName || '').trim().toLowerCase()) &&
+          b.mustHavesOk &&
+          !b.isPriceOpen
         );
         for (const b of extraDalmatia) {
           if (picked.length >= 7) break;
@@ -3509,10 +3518,10 @@ const FALLBACK_CSV = "\"Charter-Übersicht Mai 2027 (22.05. – 29.05.2027) – 
 
     function getHeroCompareBoats() {
       const favs = getHeroFavorites();
-      const elsa = findBoatByYachtName('Elsa');
-      const lija = findBoatByYachtName('Lija');
+      const princessLaura = findBoatByYachtName('Princess Laura');
+      const vela = findBoatByYachtName('Vela');
       const list = [...favs];
-      [elsa, lija].forEach((b) => {
+      [princessLaura, vela].forEach((b) => {
         if (b && !list.some((x) => x.id === b.id)) list.push(b);
       });
       if (list.length < 4) {
