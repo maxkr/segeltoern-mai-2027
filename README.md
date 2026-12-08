@@ -1,36 +1,31 @@
-# Segeltörn Mai 2027 – Charter-Übersicht (Crew-Frontend)
+# Segeltörn Mai 2027 – Crew-Hub & Charter-Übersicht
 
-Statisches, wartbares Single-File-Frontend (`index.html`), das seine Daten **live aus dem Google Sheet `Calc_Mai_2027_aktuell`** lädt – ideal zum Hosten auf **GitHub Pages**.
+Statisches Single-File-Frontend ([`index.html`](index.html)) für den Segeltörn vom **22.05. – 29.05.2027** (6 Personen, Anreise ab Klagenfurt), gehostet auf **GitHub Pages** mit Live-Synchronisation zum Google Sheet **`Calc_Mai_2027_aktuell`**.
 
-## 1. Google Sheet mit der Seite verbinden (einmalig, 20 Sekunden)
+- **Live-Seite:** https://maxkr.github.io/segeltoern-mai-2027/
+- **Google Sheet (`Calc_Mai_2027_aktuell`, Tab `Boote`):** https://docs.google.com/spreadsheets/d/19AsF92nqim-fwForcWXdbthIBKi9V_T97II1Itiadok/edit
 
-Die `index.html` ist bereits fest mit deinem neuen Google Sheet verknüpft:
-- **Sheet-Name:** `Calc_Mai_2027_aktuell` (im Drive-Ordner `2027/`)
-- **Sheet-ID:** `19AsF92nqim-fwForcWXdbthIBKi9V_T97II1Itiadok`
-- **Tab:** `Boote`
-- **Link:** https://docs.google.com/spreadsheets/d/19AsF92nqim-fwForcWXdbthIBKi9V_T97II1Itiadok/edit
+---
 
-Damit die statische Webseite auf GitHub Pages die Änderungen live auslesen darf:
-1. Google Sheet öffnen.
-2. Rechts oben auf **Freigeben** klicken.
-3. Unter *Allgemeiner Zugriff* auf **„Jeder mit dem Link“ → „Betrachter“** umstellen.
-4. Fertig! Ab sofort lädt `index.html` bei jedem Aufruf (und per **„Aktualisieren“**-Button) die aktuellen Daten direkt aus dem Sheet.
+## ✅ Gebuchte Yacht (Stand 08.12.2026)
 
-> **Fallback:** Solange das Sheet noch privat ist (oder offline), zeigt `index.html` automatisch den eingebetteten Snapshot vom 30.11.2026 an.
+| Detail | Wert |
+|---|---|
+| **Yacht** | **Bavaria C46 „Art N“** (Baujahr 2025, 14,27 m, 4 Kabinen: 3 Doppel + 1 Stockbett) |
+| **Vercharterer / Basis** | **Bayr Yachting d.o.o.** · Marina Pirovac, Kroatien (~5:18 h ab KLU) |
+| **Buchungsnummer** | **`#924754469`** (bestätigt am 08.12.2026) |
+| **Check-in / Check-out** | Sa, 22.05.2027 (Early Boarding **12:00–13:00 Uhr** gratis) → Sa, 29.05.2027 bis 09:00 Uhr |
+| **Charterpreis + Permit** | `2.912,90 €` Miete + `350,00 €` Permit = **`3.262,90 €`** |
+| **Fixkosten (6 Pers.)** | **`603,43 €`** (Tourismussteuer `55,86 €` + Navionics `60,00 €` + YACHT-POOL `487,57 €`: Skipper-HP `91,63 €`, Kaution `2.650 €` um `242,76 €`, Rücktritt `153,18 €`) |
+| **Gesamtkosten / pro Person** | **`3.866,33 €`** → **`644,39 € / Person`** (bei 6 Personen) |
+| **Gratis inkludiert (`0,00 €`)** | Early Boarding (12–13 Uhr), elektrischer Außenbordmotor, 6× Handtücher, unbegrenztes WLAN |
+| **Zahlungsplan** | 1. Rate **`1.631,45 €`** bis **15.12.2026** · 2. Rate **`1.631,45 €`** bis **22.04.2027** *(14 Tage kostenlose Stornofrist bis 22.12.2026)* |
+| **Vor Ort (bar / Basis)** | Kurtaxe `1,33 €/Pers./Nacht` (nur bar) · Kaution `2.500 €` (über YP gedeckt) · Parken Marina Pirovac `100 €/Wo.` |
 
-## 2. Auf GitHub Pages hosten
+---
 
-1. Neues GitHub-Repository anlegen (z. B. `segeltoern-2027`).
-2. `index.html` (und optional diese `README.md`) ins Repository hochladen / pushen.
-3. Im Repo unter **Settings → Pages → Build and deployment**:
-   - **Source:** `Deploy from a branch`
-   - **Branch:** `main` / `/ (root)` → **Save**.
-4. Nach ca. 1 Minute ist die Crew-Seite unter `https://<dein-github-name>.github.io/<repo-name>/` erreichbar.
+## Datenpflege & Architektur
 
-## 3. Daten pflegen (nur noch im Google Sheet!)
-
-Du musst `index.html` für laufende Updates **nicht mehr anfassen**:
-- **Preise / Status / Kommentare ändern:** Einfach im Tab `Boote` editieren.
-- **Neue Yacht hinzufügen:** Neue Zeile unter dem passenden Revier-Abschnitt (`1. REVIER: ...`) einfügen – Spalten A–O beibehalten.
-- **Fixkosten ändern:** Zellen `B5:B8` im Sheet anpassen – das Frontend liest sie automatisch aus.
-- **NauSYS-Links:** Jede Yacht hat neben „NauSYS öffnen ↗“ einen **„URL kopieren“**-Button, falls ein Browser/Netzwerk direkte NauSYS-Links blockiert.
+- **`index.html`** lädt beim Öffnen automatisch live den Tab `Boote` aus dem Google Sheet `19AsF92nqim-fwForcWXdbthIBKi9V_T97II1Itiadok` (inkl. Fixkosten aus `B5:B9` und allen 44 verglichenen Yachten).
+- **Offline-Fallback:** Falls das Sheet offline oder privat ist, greift der eingebettete Snapshot (Stand **08.12.2026**).
+- **Änderungen pflegen:** Preise, Status, Kommentare oder Fixkosten einfach direkt im Google Sheet `Calc_Mai_2027_aktuell` anpassen – die Webseite aktualisiert sich bei jedem Laden (oder über den Button **„Aktualisieren“**) automatisch.
